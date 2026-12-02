@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XTM Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#edf1f4;--panel:#fff;--panel2:#f5f7f9;--ink:#17212a;--muted:#5a6873;--line:#d2dae1;
+--xr:#d9822b;--xr-soft:rgba(217,130,43,.18);--vis:#1f9d6b;--vis-soft:rgba(31,157,107,.22);--acc:#d62a20;
+--glass:#9cc3d3;--glass-edge:#4f8195;--metal:#8a96a0;--metal2:#c3ccd3;
+--ok:#24734a;--ok-bg:#dff1e6;--warn:#9a5b00;--warn-bg:#fbedd5;--bad:#b0241b;--bad-bg:#f9dedb;--info:#2c6aa8;--info-bg:#e1ecf7;
+--f-body:"IBM Plex Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151a;--panel:#172028;--panel2:#1d2832;--ink:#e2e9ee;--muted:#93a3af;--line:#2a3743;
+--xr:#f0a04b;--xr-soft:rgba(240,160,75,.2);--vis:#5fd3a0;--vis-soft:rgba(95,211,160,.22);--acc:#ff5145;--glass:#3d6576;--glass-edge:#7fb3c7;--metal:#6c7984;--metal2:#3a4752;
+--ok:#6fd39b;--ok-bg:#16352a;--warn:#f0b459;--warn-bg:#3a2c12;--bad:#ff8a80;--bad-bg:#3e1c1a;--info:#6aa9ea;--info-bg:#17293b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f151a;--panel:#172028;--panel2:#1d2832;--ink:#e2e9ee;--muted:#93a3af;--line:#2a3743;
+--xr:#f0a04b;--xr-soft:rgba(240,160,75,.2);--vis:#5fd3a0;--vis-soft:rgba(95,211,160,.22);--acc:#ff5145;--glass:#3d6576;--glass-edge:#7fb3c7;--metal:#6c7984;--metal2:#3a4752;
+--ok:#6fd39b;--ok-bg:#16352a;--warn:#f0b459;--warn-bg:#3a2c12;--bad:#ff8a80;--bad-bg:#3e1c1a;--info:#6aa9ea;--info-bg:#17293b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:22px;letter-spacing:-.01em}h2{font-size:16px}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.mono,output,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:14px}
+header.top p{margin:0;color:var(--muted);max-width:78ch}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside.controls{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+@media (max-width:920px){aside.controls{position:static;max-height:none}}
+.grp{display:flex;flex-direction:column;gap:10px}
+.ctl{display:flex;flex-direction:column;gap:3px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.ctl output{color:var(--acc);font-size:12px;white-space:nowrap}
+.hint{font-size:12px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--ink);width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-family:var(--f-mono);font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}
+.chk input{margin-top:3px;accent-color:var(--acc)}
+button.btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button.btn:hover{border-color:var(--muted)}
+button.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+main{display:flex;flex-direction:column;gap:16px;min-width:0}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:10px}
+.card-h .sub{font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:10px}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.stat .v{font-family:var(--f-mono);font-size:20px;font-weight:500;white-space:nowrap}
+svg.scheme{width:100%;height:auto;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+svg .sm{font-size:11px;fill:var(--muted)}
+svg .lb{font-size:12px;font-weight:600}
+svg .mn{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+#turret{transition:transform .7s cubic-bezier(.4,1.4,.5,1)}
+#det{transition:transform .5s ease}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:8px}
+.sw{display:inline-block;width:18px;height:8px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;max-width:100%;border-radius:8px;border:1px solid var(--line);background:#000;image-rendering:auto}
+.cvwrap{position:relative}
+.cvbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{font-size:13px}.row .d{font-size:11.5px;color:var(--muted);grid-column:1/2}
+.row .val{font-family:var(--f-mono);font-size:13px;text-align:right;white-space:nowrap}
+.badge{font-size:11px;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-bad{background:var(--bad-bg);color:var(--bad)}.b-info{background:var(--info-bg);color:var(--info)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.cap{font-size:12px;color:var(--muted);margin-top:6px}
+.cap b{color:var(--ink);font-weight:600}
+.prog{height:6px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.prog>i{display:block;height:100%;width:0;background:var(--acc)}
+.tips{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.tips li{font-size:13px}
+.tips li.ok::marker{color:var(--ok)}.tips li.warn::marker{color:var(--warn)}.tips li.bad::marker{color:var(--bad)}
+.mission{display:flex;flex-wrap:wrap;gap:6px}
+.mbox{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--panel2);border:1px dashed var(--line);font-size:13px}
+.mbox.done{border-style:solid;border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.colorbar{height:8px;border-radius:4px;background:linear-gradient(90deg,#000,#fff);border:1px solid var(--line);margin-top:6px}
+.otab{width:100%;border-collapse:collapse;font-size:12.5px}
+.otab th,.otab td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.otab th:first-child,.otab td:first-child{text-align:left}
+.otab th{color:var(--muted);font-weight:500;font-size:11.5px}
+.otab tr.cur td{background:var(--panel2);font-weight:600}
+.otab tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.focusgrid{display:grid;grid-template-columns:192px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:480px){.focusgrid{grid-template-columns:minmax(0,1fr)}}
+#fcv{width:192px;height:192px}
+.ck{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.ck:last-child{border-bottom:0}
+.ck .ic{font-size:14px;text-align:center}
+.ck .t{font-size:13px}.ck .d{font-size:11.5px;color:var(--muted);grid-column:2/3}
+.ck .val{font-family:var(--f-mono);font-size:12.5px;text-align:right;white-space:nowrap}
+.actmsg{min-height:20px;font-size:12.5px;color:var(--info);margin-top:6px}
+@media (prefers-reduced-motion:reduce){#turret,#det{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>XTM Bench</h1>
+<p>จำลองการถ่ายภาพรังสีเอกซ์แบบสามมิติ (X-ray tomographic microscopy): รังสีเอกซ์ → ตัวอย่างบนแท่นหมุน → ฉากเรืองแสง → กระจก 45° → เลนส์วัตถุ → กล้อง ลองเปลี่ยนเลนส์ พลังงาน ฉาก และระยะ แล้วกดสแกนเพื่อดูการสร้างภาพตัดขวาง</p>
+<p class="hint" style="width:100%">ภาพจำลองเพื่อการเรียนรู้ ตัวเลขทั้งหมดเป็นค่าประมาณ/สมมติ ไม่ใช่สเปกจริงของเครื่อง</p>
+<p class="hint" style="width:100%"><a href="https://saetiew.github.io/xtm-simulator/" style="color:inherit;text-underline-offset:3px">เปิดบนเว็บ ↗</a> &nbsp; <a href="https://github.com/saetiew/xtm-simulator" style="color:inherit;text-underline-offset:3px">ซอร์สโค้ดบน GitHub ↗</a></p>
+</header>
+<div class="layout">
+<aside class="controls">
+<div class="grp"><h3>รังสีเอกซ์</h3>
+<div class="ctl"><label>พลังงานโฟตอน <output id="o-E"></output></label><input type="range" id="E" min="8" max="40" step="0.5" value="20"></div>
+<div class="ctl"><label>เวลาเปิดรับแสงต่อภาพ <output id="o-exp"></output></label><input type="range" id="exp" min="0" max="100" step="1" value="50"><span class="hint">ยิ่งนาน สัญญาณรบกวนยิ่งน้อย แต่สแกนนานขึ้น</span></div>
+</div>
+<div class="grp"><h3>ตัวอย่าง</h3>
+<div class="ctl"><select id="preset">
+<option value="rock">เม็ดหินพรุน (ซิลิกา + เม็ดเหล็ก) Ø1.8 มม.</option>
+<option value="al">แท่งอลูมิเนียม มีรอยร้าว + ฟองอากาศ Ø1.2 มม.</option>
+<option value="seed">เมล็ดพืช (สารอินทรีย์) Ø2.4 มม.</option>
+<option value="dots">จุดทดสอบ 3 จุด (ลึกต่างกัน)</option>
+</select></div>
+<label class="chk"><input type="checkbox" id="spin" checked><span>หมุนตัวอย่างโชว์ (ไม่ใช่การสแกน)</span></label>
+</div>
+<div class="grp"><h3>ระบบตรวจจับภาพ</h3>
+<div class="ctl"><label>เลนส์วัตถุ <output id="o-obj"></output></label><div class="chips" id="objChips"></div></div>
+<div class="ctl"><label>ความหนาฉากเรืองแสง LuAG:Ce <output id="o-t"></output></label><div class="chips" id="scChips"></div></div>
+<div class="ctl"><label>กล้อง</label><select id="cam">
+<option value="s">sCMOS 2048 × 2048 · พิกเซล 6.5 µm</option>
+<option value="c">CCD 4008 × 2672 · พิกเซล 9 µm</option>
+</select></div>
+<div class="ctl"><label>ระยะตัวอย่าง → ฉาก <output id="o-z"></output></label><input type="range" id="z" min="1" max="300" step="1" value="20"><span class="hint">ถอยห่าง = เห็นขอบแบบเฟส (phase contrast)</span></div>
+</div>
+<div class="grp"><h3>การสแกนและสร้างภาพ</h3>
+<div class="ctl"><label>จำนวนภาพ (มุม) ใน 180° <output id="o-n"></output></label><input type="range" id="n" min="30" max="3600" step="30" value="1800"></div>
+<div class="ctl"><label>ค่าชดเชยแกนหมุน (ป้อนเอง) <output id="o-cor"></output></label><input type="range" id="cor" min="-40" max="40" step="1" value="0"><span class="hint">ตำแหน่งแกนหมุนบนภาพเปลี่ยนตามเลนส์ กด "หาแกนหมุนอัตโนมัติ" ในส่วนเปลี่ยนเลนส์ · ภาพตัดในหน้านี้ย่อขนาด จึงขยายผลให้เห็นชัด</span></div>
+<label class="chk"><input type="checkbox" id="filt" checked><span>ใช้ ramp filter (filtered back projection)</span></label>
+<label class="chk"><input type="checkbox" id="ring" checked><span>ลบวงแหวน (ring removal) จากพิกเซลเสีย</span></label>
+<label class="chk"><input type="checkbox" id="flat" checked><span>ปรับแก้ flat field / dark</span></label>
+<button class="btn pri" id="scanBtn">▶ เริ่มสแกน</button>
+</div>
+<div class="grp"><h3>ภารกิจ</h3>
+<div class="mission" id="missions"></div>
+<div class="mbox" id="mbox">เลือกภารกิจเพื่อฝึกปรับเครื่อง</div>
+</div>
+</aside>
+<main>
+<section class="card">
+<div class="card-h"><h2>แผนผังระบบ</h2><span class="sub">ชุดตรวจจับเลื่อนบนราง · ป้อมเลนส์หมุนเปลี่ยนกำลังขยาย</span></div>
+<div class="stats" id="stats"></div>
+<svg class="scheme" id="scheme" viewBox="0 0 900 330" role="img" aria-label="แผนผังชุดถ่ายภาพรังสีเอกซ์">
+<defs><clipPath id="vpc"><rect x="0" y="0" width="900" height="330"/></clipPath></defs>
+<rect x="0" y="205" width="900" height="22" fill="var(--xr-soft)"/>
+<text x="12" y="198" class="lb" fill="var(--xr)" style="fill:var(--xr)">รังสีเอกซ์ →</text>
+<text x="12" y="245" class="mn" id="s-E"></text>
+<g id="photons"></g>
+<g id="stage">
+<rect x="196" y="262" width="68" height="16" rx="3" fill="var(--metal)"/>
+<rect x="210" y="278" width="40" height="22" rx="2" fill="var(--metal2)" stroke="var(--metal)"/>
+<rect x="227" y="232" width="6" height="30" fill="var(--metal)"/>
+<circle cx="230" cy="216" r="17" fill="var(--metal2)" stroke="var(--metal)" stroke-width="1.2" id="sBody"/>
+<g id="sDots"></g>
+<path d="M206 290 a24 8 0 1 0 48 0" fill="none" stroke="var(--muted)" stroke-dasharray="3 3"/>
+<text x="230" y="320" text-anchor="middle" class="sm">ตัวอย่างบนแท่นหมุน</text>
+</g>
+<g id="det">
+<rect x="-4" y="190" width="8" height="52" rx="1" fill="var(--vis)" id="scint"/>
+<line x1="10" y1="236" x2="40" y2="196" stroke="var(--metal)" stroke-width="4" stroke-linecap="round"/>
+<polygon id="cone" fill="var(--vis-soft)"/>
+<polygon id="cone2" fill="var(--vis-soft)"/>
+<rect x="-6" y="18" width="64" height="34" rx="4" fill="var(--metal2)" stroke="var(--metal)"/>
+<rect x="6" y="52" width="40" height="5" fill="var(--glass-edge)"/>
+<ellipse cx="26" cy="84" rx="20" ry="5" fill="var(--glass)" stroke="var(--glass-edge)"/>
+<g id="turret"></g>
+<g class="sm"><text x="218" y="40" class="sm">กล้อง</text><text x="218" y="88" class="sm">tube lens</text><text x="218" y="138" class="sm">ป้อมเลนส์วัตถุ</text><text x="218" y="154" class="sm" id="s-obj"></text></g>
+<line x1="62" y1="36" x2="212" y2="36" stroke="var(--muted)" stroke-width=".5" stroke-dasharray="2 3"/>
+<line x1="48" y1="84" x2="212" y2="84" stroke="var(--muted)" stroke-width=".5" stroke-dasharray="2 3"/>
+<text x="-8" y="262" text-anchor="end" class="sm">ฉากเรืองแสง</text>
+<text x="44" y="262" class="sm">กระจก 45°</text>
+</g>
+<g id="dimG">
+<line id="dl" y1="292" y2="292" stroke="var(--muted)" stroke-width="1"/>
+<text id="dt" y="286" text-anchor="middle" class="mn"></text>
+</g>
+<rect x="872" y="196" width="16" height="40" rx="2" fill="var(--metal)"/>
+<text x="880" y="256" text-anchor="middle" class="sm">กั้นลำแสง</text>
+</svg>
+<div class="legend"><span><i class="sw" style="background:var(--xr)"></i>รังสีเอกซ์</span><span><i class="sw" style="background:var(--vis)"></i>แสงจากฉากเรืองแสง (มุมกรวย ∝ NA)</span><span>ไม่ได้วาดตามสเกลจริง</span></div>
+</section>
+
+<section class="card" id="swCard">
+<div class="card-h"><h2>เปลี่ยนเลนส์วัตถุ: ระยะและสิ่งที่ต้องปรับ</h2><span class="sub" id="swSub">ลองกดเปลี่ยนเลนส์ แล้วดูว่าอะไรเพี้ยนบ้าง</span></div>
+<div class="chips" id="objChips2" style="margin-bottom:12px"></div>
+<div class="two">
+<div>
+<svg class="scheme" id="optAxis" viewBox="0 0 430 440" role="img" aria-label="ระยะในแนวแสงจากฉากเรืองแสงถึงกล้อง"></svg>
+<div class="legend"><span>แนวแสงคลี่กระจก 45° ออกเป็นเส้นตรง · ระยะ WD และ parfocal ตามสเกล · ระยะหลุดโฟกัสขยายให้เห็น</span></div>
+</div>
+<div>
+<div class="focusgrid">
+<div><canvas id="fcv" width="192" height="192"></canvas><div class="cap"><b>ภาพขยาย 1:1</b> ที่ขอบตัวอย่าง (ใช้ดูตอนโฟกัส)</div></div>
+<div>
+<div class="stats" style="grid-template-columns:1fr 1fr;margin-bottom:4px">
+<div class="stat"><div class="k">หลุดโฟกัส</div><div class="v" id="fDef" style="font-size:17px"></div></div>
+<div class="stat"><div class="k">ความคมของภาพ</div><div class="v" id="fSharp" style="font-size:17px"></div></div>
+</div>
+<div class="prog"><i id="fbar"></i></div>
+<canvas id="fcurve" width="320" height="120" style="width:100%;height:auto;margin-top:8px;background:var(--panel2)"></canvas>
+<div class="cap">กราฟความคมตอนออโต้โฟกัส · แกนนอน = ตำแหน่งสเตจโฟกัส · เส้นแดง = ตำแหน่งปัจจุบัน</div>
+</div>
+</div>
+<div class="ctl" style="margin-top:10px"><label>ตำแหน่งสเตจโฟกัส (เลื่อนเลนส์เข้า–ออกจากฉาก) <output id="o-f"></output></label><input type="range" id="fpos" min="-3000" max="3000" step="1" value="0"></div>
+<div class="cvbar"><button class="btn" data-nudge="-10">−10 µm</button><button class="btn" data-nudge="-1">−1 µm</button><button class="btn" data-nudge="1">+1 µm</button><button class="btn" data-nudge="10">+10 µm</button><button class="btn pri" id="afBtn">ออโต้โฟกัส</button></div>
+<label class="chk" style="margin-top:8px"><input type="checkbox" id="parf" checked><span>เลนส์ทุกตัว parfocal (ระยะ parfocal เท่ากัน 95 มม.) · ไม่ติ๊ก = เลนส์ต่างรุ่น ระยะต่างกันเป็นมิลลิเมตร</span></label>
+<div class="cvbar" style="margin-top:8px"><button class="btn" id="flatBtn">ถ่าย flat/dark ใหม่</button><button class="btn" id="corBtn">หาแกนหมุนอัตโนมัติ</button><button class="btn" id="expBtn">ปรับเวลาเปิดรับแสง</button><button class="btn" id="nBtn">ตั้งจำนวนมุมตามที่แนะนำ</button><button class="btn" id="scBtn">เปลี่ยนฉากที่แนะนำ</button></div>
+<div class="actmsg" id="actMsg"></div>
+</div>
+</div>
+<h3 style="margin:14px 0 4px">สิ่งที่ต้องปรับหลังเปลี่ยนเลนส์ <span id="ckCount" class="mono" style="text-transform:none;letter-spacing:0"></span></h3>
+<div id="checklist"></div>
+<h3 style="margin:14px 0 6px">เปรียบเทียบเลนส์ (ค่าตัวอย่างแบบเลนส์ระยะทำงานยาว · สมมติ ไม่ใช่เลนส์จริงของบีมไลน์)</h3>
+<div style="overflow-x:auto"><table class="otab" id="otab"></table></div>
+</section>
+
+<section class="card">
+<div class="card-h"><h2>ภาพที่กล้องเห็นและตัวเลขออกแบบ</h2><span class="sub" id="camSub"></span></div>
+<div class="two">
+<div>
+<div class="cvwrap"><canvas id="cv" width="300" height="300"></canvas></div>
+<div class="cvbar"><span>มุมมอง:</span><span class="chips" id="viewChips"></span></div>
+<div class="cap" id="cvCap"></div>
+</div>
+<div class="rows" id="rows"></div>
+</div>
+</section>
+
+<section class="card">
+<div class="card-h"><h2>สแกนและสร้างภาพตัดขวาง</h2><span class="sub" id="scanSub">กด "เริ่มสแกน" ที่แผงซ้าย</span></div>
+<div class="three">
+<div><canvas id="sino" width="256" height="256" style="width:100%"></canvas><div class="cap"><b>ซิโนแกรม</b> · แถวพิกเซลเดียวกันจากทุกมุม (บน → ล่าง = 0° → 180°)</div></div>
+<div><canvas id="rec" width="256" height="256" style="width:100%"></canvas><div class="cap"><b>ภาพตัดขวาง</b> · ค่าการดูดกลืน μ (ดำ = ต่ำ, ขาว = สูง)</div><div class="colorbar"></div></div>
+<div><canvas id="truth" width="256" height="256" style="width:100%"></canvas><div class="cap"><b>ภาพตัดจริง (เฉลย)</b> · ไว้เทียบว่าสร้างกลับได้ดีแค่ไหน</div></div>
+</div>
+<div class="ctl" style="margin-top:12px"><label>ความสูงของชั้นที่ตัด (เส้นส้มบนภาพกล้อง) <output id="o-h"></output></label><input type="range" id="h" min="-100" max="100" step="1" value="0"></div>
+<div class="prog"><i id="pbar"></i></div>
+<div class="cap" id="scanInfo"></div>
+</section>
+
+<section class="card">
+<div class="card-h"><h2>คำแนะนำจากการตั้งค่าปัจจุบัน</h2><span class="sub">อัปเดตทุกครั้งที่ปรับค่า</span></div>
+<ul class="tips" id="tips"></ul>
+</section>
+</main>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+// M: NA, WD ระยะทำงาน (มม.), pf ผลต่าง parfocal ถ้าเลนส์ต่างรุ่น (มม.), cen แกนแสงเยื้อง (µm), perr ความคลาดโฟกัสเล็กน้อย (µm) — ค่าสมมติ
+const OBJ={1:{NA:0.03,WD:60,pf:2.1,cen:20,perr:60},2:{NA:0.055,WD:34,pf:1.2,cen:12,perr:40},5:{NA:0.14,WD:34,pf:0,cen:0,perr:-25},10:{NA:0.28,WD:33.5,pf:-0.6,cen:-6,perr:15},20:{NA:0.40,WD:20,pf:0.35,cen:4,perr:8}};
+const FTL=200,PARF=95,AXIS_UM=3;
+const SCINT=[5,10,20,50,100];
+const CAMS={s:{nx:2048,ny:2048,p:6.5,fw:30000,name:'sCMOS'},c:{nx:4008,ny:2672,p:9,fw:40000,name:'CCD'}};
+const MAT={air:{rho:0,a:0,b:0},org:{rho:1.1,a:0.06,b:0.02},si:{rho:2.2,a:0.95,b:0.035},al:{rho:2.7,a:0.85,b:0.035},fe:{rho:7.9,a:20,b:0.1},pin:{rho:1.2,a:0.07,b:0.02}};
+const mu=(m,E)=>MAT[m].a*Math.pow(20/E,3)+MAT[m].b;           // 1/mm
+const dl=(m,E)=>0.55e-6*MAT[m].rho*Math.pow(20/E,2);           // refractive decrement
+const st={E:20,expIdx:50,preset:'rock',obj:5,t:20,cam:'s',z:20,n:1800,corFix:0,filt:true,ring:true,flat:true,spin:true,view:'corr',h:0,parfocal:true,flatM:5,flatT:20,fstage:0,prevObj:null};
+function bestFocus(M,t){const o=OBJ[M];return (st.parfocal?0:o.pf*1000)+o.perr+0.27*t;}
+function axisPx(){return Math.round((AXIS_UM-OBJ[st.obj].cen)/(CAMS[st.cam].p/st.obj));}
+function corEff(){return axisPx()-st.corFix;}
+function flatOK(){return st.flat&&st.flatM===st.obj&&st.flatT===st.t;}
+st.fstage=bestFocus(5,20);st.corFix=axisPx();
+let theta=0, scanning=false, scanK=0, mission=null;
+
+// ---------- samples (µm) ----------
+let seedR=11;function rnd(){seedR=(seedR*16807)%2147483647;return seedR/2147483647;}
+function buildSample(p){seedR=11;const f=[];let D,host,top=900,bot=-900;
+ if(p==='rock'){D=1800;host='si';f.push({t:'sph',c:[60,0,0],r:900,m:'si',host:'air'});
+  for(let i=0;i<26;i++){const r=40+rnd()*130,a=rnd()*6.283,rr=rnd()*(700-r),zz=(rnd()*2-1)*(700-r);f.push({t:'sph',c:[60+rr*Math.cos(a),rr*Math.sin(a),zz],r,m:'air',host:'si'});}
+  for(let i=0;i<7;i++){const r=25+rnd()*45,a=rnd()*6.283,rr=rnd()*650,zz=(rnd()*2-1)*600;f.push({t:'sph',c:[60+rr*Math.cos(a),rr*Math.sin(a),zz],r,m:'fe',host:'si'});}
+  bot=-900;top=900;}
+ else if(p==='al'){D=1200;host='al';f.push({t:'cyl',c:[0,0],r:600,z0:-1100,z1:1100,m:'al',host:'air'});
+  for(let i=0;i<14;i++){const r=20+rnd()*70,a=rnd()*6.283,rr=rnd()*(520-r),zz=(rnd()*2-1)*900;f.push({t:'sph',c:[rr*Math.cos(a),rr*Math.sin(a),zz],r,m:'air',host:'al'});}
+  for(let i=0;i<46;i++){const s=i/45;f.push({t:'sph',c:[-480+s*620,-150+s*260,-250+s*300+Math.sin(s*9)*40],r:9+4*Math.sin(s*7)**2,m:'air',host:'al'});}
+  bot=-1100;top=1100;}
+ else if(p==='seed'){D=2400;host='org';f.push({t:'sph',c:[0,0,0],r:1200,m:'org',host:'air'});
+  f.push({t:'sph',c:[0,0,0],r:1110,m:'air',host:'org',scale:0.25});
+  f.push({t:'sph',c:[250,120,150],r:420,m:'org',host:'air',scale:0.55});
+  for(let i=0;i<10;i++){const a=rnd()*6.283,rr=300+rnd()*600,zz=(rnd()*2-1)*800;f.push({t:'sph',c:[rr*Math.cos(a),rr*Math.sin(a),zz],r:40+rnd()*60,m:'air',host:'org'});}
+  bot=-1200;top=1200;}
+ else {D=900;host='si';f.push({t:'sph',c:[0,-260,0],r:90,m:'fe',host:'air'});f.push({t:'sph',c:[0,240,-120],r:90,m:'fe',host:'air'});f.push({t:'sph',c:[300,80,140],r:90,m:'fe',host:'air'});bot=-400;top=400;}
+ f.push({t:'cyl',c:[0,0],r:150,z0:-4000,z1:bot+20,m:'pin',host:'air'});
+ return {f,D,host,top,bot};}
+let S=buildSample('rock');
+
+// ---------- derived model ----------
+function expMs(){return Math.round(10*Math.pow(100,st.expIdx/100));} // 10..1000 ms
+function model(){
+ const E=st.E,cam=CAMS[st.cam],NA=OBJ[st.obj].NA,M=st.obj,t=st.t,z=st.z;
+ const pix=cam.p/M, fovw=cam.nx*pix/1000, fovh=cam.ny*pix/1000;
+ const Rk=Math.sqrt((0.18/NA)**2+(0.075*t*NA)**2);
+ const dof=1.84*0.535/(NA*NA);
+ const defoc=st.fstage-bestFocus(M,t);
+ const sDef=Math.max(0,Math.abs(defoc)-dof/2)*2*NA/2.35; // µm (sigma)
+ const res=Math.sqrt(Rk*Rk+(2*pix)**2+(2.35*sDef)**2);
+ const lam=1.23984/E; // nm
+ const w=Math.sqrt(lam*1e-3*z*1e3); // µm
+ const muS=0.021*Math.pow(20/E,2.8); const eff=1-Math.exp(-muS*t);
+ const F=60*Math.exp(-(((E-18)/11)**2))+4;
+ const ex=expMs();
+ const counts=F*ex*pix*pix*eff;
+ const Tc=Math.exp(-mu(S.host,E)*S.D/1000);
+ const Dpx=Math.min(S.D/pix, cam.nx);
+ const nNeed=Math.round(Math.PI/2*Dpx);
+ const scanS=st.n*(ex+15)/1000+40*(ex+15)/1000;
+ const GB=st.n*cam.nx*cam.ny*2/1e9;
+ const blurSrc=200*z/30000; // µm (สมมติ source 200 µm, ห่าง 30 m)
+ const fit=S.D/1000<=fovw*0.97;
+ return {E,cam,NA,M,t,z,pix,fovw,fovh,Rk,res,dof,lam,w,eff,F,ex,counts,Tc,Dpx,nNeed,scanS,GB,blurSrc,fit,defoc,sDef,o:OBJ[M],sat:counts>cam.fw};}
+
+// ---------- forward projection ----------
+function chordAt(f,u,v,c,s){ // returns chord length µm at detector (u,v), rotation (c,s)
+ if(f.t==='sph'){const uc=f.c[0]*c-f.c[1]*s;const d2=(u-uc)**2+(v-f.c[2])**2;return d2<f.r*f.r?2*Math.sqrt(f.r*f.r-d2):0;}
+ const uc=f.c[0]*c-f.c[1]*s;if(v<f.z0||v>f.z1)return 0;const d2=(u-uc)**2;return d2<f.r*f.r?2*Math.sqrt(f.r*f.r-d2):0;}
+function weights(E){return S.f.map(f=>{const k=f.scale||1;return {dm:(mu(f.m,E)-mu(f.host,E))*k/1000, dd:(dl(f.m,E)-dl(f.host,E))*k};});} // dm per µm
+function project2D(W,H,fovw,fovh,th,E,corU,u0=0,v0=0){
+ const A=new Float32Array(W*H),P=new Float32Array(W*H),c=Math.cos(th),s=Math.sin(th),wt=weights(E);
+ const du=fovw*1000/W,dv=fovh*1000/H;
+ for(let j=0;j<H;j++){const v=(H/2-j-0.5)*dv+v0;for(let i=0;i<W;i++){const u=(i-W/2+0.5)*du+corU+u0;let a=0,p=0;
+  for(let k=0;k<S.f.length;k++){const L=chordAt(S.f[k],u,v,c,s);if(L>0){a+=wt[k].dm*L;p+=wt[k].dd*L;}}
+  A[j*W+i]=a;P[j*W+i]=p;}}
+ return {A,P,du};}
+function gaussNoise(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*Math.random());}
+
+// ---------- camera view ----------
+const cv=$('cv'),cx=cv.getContext('2d');
+const dustSets={};
+function dustFor(t){if(dustSets[t])return dustSets[t];let sr=5+t*7;const r=()=>{sr=(sr*16807)%2147483647;return sr/2147483647};const a=[];
+ for(let i=0;i<70;i++){const rr=Math.pow(r(),0.6)*7;const ang=r()*6.283;a.push([rr*Math.cos(ang),rr*Math.sin(ang),0.006+r()*0.045,0.45+r()*0.4]);}return dustSets[t]=a;}
+// ลำแสงอยู่ในพิกัดจริงของตัวอย่าง (มม.) ฝุ่นอยู่บนฉาก → ภาพ flat เปลี่ยนเมื่อเปลี่ยนเลนส์หรือฉาก
+function flatAt(x,y,M=st.obj,t=st.t){const cam=CAMS[st.cam],fw=cam.nx*cam.p/M/1000,fh=cam.ny*cam.p/M/1000;const X=(x-0.5)*fw,Y=(y-0.5)*fh;
+ let f=Math.exp(-(Y*Y)/(2*1.6*1.6)-(X*X)/(2*8*8))*(1+0.05*Math.sin(Y*2*Math.PI/0.15)+0.025*Math.sin(Y*2*Math.PI/0.6));
+ for(const[dx,dy,dr,dk]of dustFor(t)){const ddx=X-dx;if(ddx>dr||ddx<-dr)continue;if(ddx*ddx+(Y-dy)**2<dr*dr)f*=dk;}return f;}
+const flatCache=new Map();
+function flatImg(M,t,W,H){const key=[M,t,st.cam,W,H].join('|');let a=flatCache.get(key);if(a)return a;a=new Float32Array(W*H);
+ const col=Math.round(W*0.63);for(let j=0;j<H;j++)for(let i=0;i<W;i++)a[j*W+i]=flatAt(i/W,j/H,M,t)*(i===col?0.9:1);
+ if(flatCache.size>12)flatCache.clear();flatCache.set(key,a);return a;}
+function blur2D(a,W,H,sg){if(sg<0.3)return a;const R=Math.min(20,Math.ceil(sg*3)),k=[];let ks=0;for(let i=-R;i<=R;i++){const v=Math.exp(-i*i/(2*sg*sg));k.push(v);ks+=v;}
+ const tmp=new Float32Array(W*H),out=new Float32Array(W*H);
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){let s=0;for(let q=-R;q<=R;q++){const ii=Math.min(W-1,Math.max(0,i+q));s+=a[j*W+ii]*k[q+R];}tmp[j*W+i]=s/ks;}
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){let s=0;for(let q=-R;q<=R;q++){const jj=Math.min(H-1,Math.max(0,j+q));s+=tmp[jj*W+i]*k[q+R];}out[j*W+i]=s/ks;}
+ return out;}
+let camCache=null;
+function drawCam(){
+ const m=model(),W=cv.width,H=Math.round(W*m.cam.ny/m.cam.nx);if(cv.height!==H)cv.height=H;
+ const pr=project2D(W,H,m.fovw,m.fovh,theta,m.E,0);
+ const du=pr.du, sig=Math.max(0.7,Math.min(4,Math.max(m.w,m.res)/du));
+ const P=pr.P,L=new Float32Array(W*H);
+ for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const n=j*W+i;L[n]=(P[n-1]+P[n+1]+P[n-W]+P[n+W]-4*P[n])/(du*du);}
+ const zum=m.z*1000;let Iarr=new Float32Array(W*H);
+ for(let n=0;n<W*H;n++){const T=Math.exp(-pr.A[n]);Iarr[n]=Math.max(0,T*(1+Math.max(-0.9,Math.min(1.5,zum*L[n]*(1/(1+sig*sig*0.35))))));}
+ Iarr=blur2D(Iarr,W,H,m.sDef/du);
+ const fl=flatImg(st.obj,st.t,W,H), flo=flatImg(st.flatM,st.flatT,W,H);
+ const img=cx.createImageData(W,H);const d=img.data;
+ const cnt=Math.min(m.counts,m.cam.fw*1.6);
+ for(let n=0;n<W*H;n++){const I=Iarr[n],f=fl[n];
+  let N=cnt*f*I;N+=Math.sqrt(Math.max(N,1))*gaussNoise();
+  const raw=Math.min(m.cam.fw,N)+100+gaussNoise()*6;
+  let val;
+  if(st.view==='raw')val=(raw-100)/Math.max(1,Math.min(m.cam.fw,cnt));
+  else if(st.view==='flatf')val=f;
+  else{const c2=st.flat?(raw-100)/Math.max(1,cnt*flo[n]):(raw-100)/Math.max(1,cnt);
+   val=st.view==='corr'?c2:Math.max(0,-Math.log(Math.max(c2,0.003)))/Math.max(0.2,-Math.log(Math.max(m.Tc,0.003)))*0.9;}
+  val=Math.max(0,Math.min(1,val))*255;d[4*n]=d[4*n+1]=d[4*n+2]=val;d[4*n+3]=255;}
+ cx.putImageData(img,0,0);
+ // slice line
+ const hy=H/2-(st.h/100)*(H/2)*0.98;cx.strokeStyle='#f0a04b';cx.lineWidth=1.2;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(0,hy);cx.lineTo(W,hy);cx.stroke();cx.setLineDash([]);
+ // scale bar
+ const barUm=niceBar(m.fovw*1000*0.25),bpx=barUm/du;cx.fillStyle='#fff';cx.fillRect(10,H-14,bpx,3);cx.font='11px IBM Plex Mono, monospace';cx.fillText(fmtLen(barUm),10,H-20);
+ $('cvCap').innerHTML=({raw:'<b>ภาพดิบ</b> · ลำแสงไม่สม่ำเสมอ มีริ้วและจุดฝุ่นบนฉาก',flatf:'<b>Flat field</b> · ถ่ายตอนเลื่อนตัวอย่างออก ใช้หารแก้ภาพดิบ',corr:'<b>หลังปรับแก้</b> · สัดส่วนรังสีที่ทะลุผ่าน (I/I₀)',ln:'<b>−ln(I/I₀)</b> · ผลรวม μ ตลอดแนวรังสี (สิ่งที่นำไปสร้างภาพ 3 มิติ)'})[st.view]+` · มุม ${Math.round(theta*180/Math.PI)%360}°`;
+}
+function niceBar(x){const p=Math.pow(10,Math.floor(Math.log10(x)));for(const k of[5,2,1])if(k*p<=x)return k*p;return p;}
+function fmtLen(um){return um>=1000?(um/1000).toFixed(um%1000?1:0)+' มม.':Math.round(um)+' µm';}
+
+// ---------- schematic ----------
+const SV='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(SV,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const objs=[1,2,5,10,20];const TS=40;
+(function buildTurret(){const g=$('turret');el('rect',{x:4,y:104,width:(objs.length-1)*TS+44,height:9,rx:3,fill:'var(--metal)',opacity:.55},g);
+ objs.forEach((o,i)=>{const x=i*TS;const gg=el('g',{transform:`translate(${x},0)`},g);
+ const h=24+i*7;el('rect',{x:14,y:113,width:24,height:h,rx:3,fill:'var(--metal2)',stroke:'var(--metal)'},gg);
+ el('rect',{x:18,y:113+h,width:16,height:5,rx:1,fill:'var(--glass)',stroke:'var(--glass-edge)'},gg);
+ const t=el('text',{x:26,y:100,'text-anchor':'middle',class:'mn'},gg);t.textContent=o+'×';});})();
+function detX(z){return 300+Math.min(1,Math.sqrt(z/300))*290;}
+function drawScheme(){
+ const m=model(),x=detX(m.z);$('det').setAttribute('transform',`translate(${x},0)`);
+ const idx=objs.indexOf(m.M);$('turret').style.transform=`translateX(${-idx*TS}px)`;
+ const h=24+idx*7, yb=113+h+5, half=6+m.NA*50;
+ $('cone').setAttribute('points',`22,216 30,216 ${26+half},${yb} ${26-half},${yb}`);
+ $('cone2').setAttribute('points',`${26-half*0.6},113 ${26+half*0.6},113 44,84 8,84`);
+ $('s-obj').textContent=m.M+'× · NA '+m.NA;
+ $('scint').setAttribute('opacity',(0.35+0.65*m.eff).toFixed(2));
+ $('dl').setAttribute('x1',248);$('dl').setAttribute('x2',x-6);$('dt').setAttribute('x',(248+x)/2);$('dt').textContent='z = '+m.z+' มม.';
+ $('s-E').textContent=m.E+' keV · λ = '+(m.lam*1000).toFixed(1)+' pm';
+}
+// photons
+const ph=[];
+function tickPhotons(){const m=model(),x=detX(m.z),g=$('photons');
+ if(!document.hidden&&ph.length<70&&Math.random()<0.7){const y=208+Math.random()*16;ph.push({x:0,y,e:el('circle',{r:2,fill:'var(--xr)'},g),k:'x'});}
+ for(const p of ph){
+  if(p.k==='x'){p.x+=7;if(!p.a&&p.x>214){p.a=1;if(Math.random()<1-Math.max(0.05,m.Tc)*0.95&&Math.abs(p.y-216)<14)p.dead=1;}
+   if(!p.s&&p.x>x-4){p.s=1;if(Math.random()<m.eff*1.6)ph.push({x:x+4,y:p.y,e:el('circle',{r:1.8,fill:'var(--vis)'},g),k:'v'});}
+   if(p.x>870)p.dead=1;}
+  else{if(p.k==='v'){p.x+=2.5;p.y+=(216-p.y)*0.1;if(p.x>=x+25){p.k='u';p.x=x+25;}}else{p.y-=4;p.x+=(x+26-p.x)*0.1;if(p.y<58)p.dead=1;}}
+  p.e.setAttribute('cx',p.x.toFixed(1));p.e.setAttribute('cy',p.y.toFixed(1));}
+ for(let i=ph.length-1;i>=0;i--)if(ph[i].dead){ph[i].e.remove();ph.splice(i,1);}
+ // sample dots rotate
+ const sd=$('sDots');sd.innerHTML='';const big=S.f.filter(f=>f.t==='sph'&&f.m!=='si'&&f.m!=='org'&&f.m!=='al').slice(0,8);const sc=15/(S.D/2);
+ for(const f of big){const c=Math.cos(theta),s=Math.sin(theta);const u=f.c[0]*c-f.c[1]*s,dep=f.c[0]*s+f.c[1]*c;
+  el('circle',{cx:(230+u*sc).toFixed(1),cy:(216-f.c[2]*sc*0.5).toFixed(1),r:Math.max(1.2,f.r*sc*(0.8+0.2*dep/(S.D/2))).toFixed(1),fill:f.m==='fe'?'#3a3f44':'var(--panel)',opacity:(0.55+0.45*(dep/(S.D)+.5)).toFixed(2)},sd);}
+}
+
+// ---------- rows / stats / tips ----------
+function badge(k,txt){return `<span class="badge b-${k}">${txt}</span>`;}
+function fmt(x,d=2){return (Math.abs(x)>=100?x.toFixed(0):x.toFixed(d));}
+function fmtTime(s){if(s<60)return s.toFixed(0)+' วิ';const m=Math.floor(s/60);if(m<60)return m+' นาที '+Math.round(s-m*60)+' วิ';return Math.floor(m/60)+' ชม. '+(m%60)+' นาที';}
+function update(){
+ const m=model();
+ $('o-E').textContent=m.E.toFixed(1)+' keV';$('o-exp').textContent=m.ex+' ms';$('o-obj').textContent=m.M+'× · NA '+m.NA;$('o-t').textContent=m.t+' µm';
+ $('o-z').textContent=m.z+' มม.';$('o-n').textContent=st.n+' ภาพ';$('o-cor').textContent=(st.corFix>0?'+':'')+st.corFix+' พิกเซล';
+ $('o-h').textContent=(st.h/100*m.fovh/2).toFixed(2)+' มม.';
+ $('camSub').textContent=`${m.cam.name} ${m.cam.nx}×${m.cam.ny} · พื้นที่ภาพ ${m.fovw.toFixed(2)} × ${m.fovh.toFixed(2)} มม.`;
+ $('stats').innerHTML=[['กำลังขยาย',m.M+'×'],['พิกเซลจริง',fmt(m.pix)+' µm'],['พื้นที่ภาพ',m.fovw.toFixed(2)+' มม.'],['ความละเอียด',fmt(m.res,1)+' µm'],['รังสีทะลุกลาง',(m.Tc*100).toFixed(0)+'%'],['เวลาสแกน',fmtTime(m.scanS)]].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+ const R=[];
+ R.push(['ขนาดพิกเซลจริง',`พิกเซลกล้อง ${m.cam.p} µm ÷ กำลังขยาย ${m.M}×`,fmt(m.pix)+' µm',badge('info','ข้อมูล')]);
+ R.push(['ตัวอย่างอยู่ในภาพหรือไม่',`ตัวอย่าง Ø${(S.D/1000).toFixed(1)} มม. · พื้นที่ภาพกว้าง ${m.fovw.toFixed(2)} มม.`,m.fit?'พอดี':'ล้นภาพ',m.fit?badge('ok','ดี'):badge('warn','local tomo')]);
+ const rk=m.Rk>2*m.pix*1.5;
+ R.push(['ความเบลอจากฉากเรืองแสง',`สูตร Koch: √((0.18/NA)² + (0.075·t·NA)²)`,fmt(m.Rk,2)+' µm',rk?badge('warn','ฉากหนาไป'):badge('ok','ดี')]);
+ R.push(['ความลึกโฟกัสของเลนส์ (DOF)',`ควร ≥ ความหนาฉาก ${m.t} µm`,fmt(m.dof,1)+' µm',m.t<=m.dof?badge('ok','ดี'):badge('warn','ฉากหนากว่า DOF')]);
+ R.push(['ความละเอียดรวมโดยประมาณ',`√(ความเบลอฉาก² + (2 × พิกเซล)²)`,fmt(m.res,2)+' µm',badge('info','ข้อมูล')]);
+ const tc=m.Tc;R.push(['รังสีทะลุกลางตัวอย่าง',`exp(−μ·D) ที่ ${m.E} keV · ควรอยู่ราว 10–60%`,(tc*100).toFixed(tc<0.01?2:0)+'%',tc<0.03?badge('bad','ทึบเกิน'):tc<0.1?badge('warn','ต่ำ'):tc>0.85?badge('warn','คอนทราสต์ต่ำ'):badge('ok','ดี')]);
+ R.push(['ฉากเรืองแสงดูดกลืนรังสีได้',`LuAG:Ce หนา ${m.t} µm`,(m.eff*100).toFixed(0)+'%',m.eff<0.1?badge('warn','น้อย'):badge('ok','พอ')]);
+ R.push(['สัญญาณต่อพิกเซล (ลำแสงเปล่า)',`full well ${m.cam.fw.toLocaleString()} e⁻ · SNR ≈ √N = ${Math.sqrt(Math.min(m.counts,m.cam.fw)).toFixed(0)}`,Math.round(m.counts).toLocaleString()+' e⁻',m.sat?badge('bad','อิ่มตัว'):m.counts<500?badge('warn','น้อย/นอยส์สูง'):badge('ok','ดี')]);
+ R.push(['ความกว้างริ้วเฟส √(λz)',`เห็นขอบเฟสเมื่อ ≳ ขนาดพิกเซล`,fmt(m.w,2)+' µm',m.w>=0.7*m.pix?(m.w>8*m.res?badge('warn','ฟุ้งมาก'):badge('ok','เห็นขอบ')):badge('info','แทบไม่มี')]);
+ R.push(['ความเบลอจากขนาดแหล่งกำเนิด',`สมมติ source 200 µm ห่าง 30 ม. · 200·z/L`,fmt(m.blurSrc,2)+' µm',m.blurSrc>m.pix?badge('warn','เกินพิกเซล'):badge('ok','ละเลยได้')]);
+ R.push(['จำนวนมุมที่ควรใช้',`≈ (π/2) × ความกว้างตัวอย่างเป็นพิกเซล (${Math.round(m.Dpx)} px)`,m.nNeed.toLocaleString()+' ภาพ',st.n>=m.nNeed*0.8?badge('ok','พอ'):st.n>=m.nNeed*0.3?badge('warn','น้อย'):badge('bad','น้อยมาก')]);
+ R.push(['เวลาสแกน / ขนาดข้อมูล',`${st.n} ภาพ × (${m.ex} + 15 ms) + flat/dark`,fmtTime(m.scanS)+' · '+m.GB.toFixed(1)+' GB',badge('info','ข้อมูล')]);
+ $('rows').innerHTML=R.map(r=>`<div class="row"><div><div class="t">${r[0]}</div><div class="d">${r[1]}</div></div><div class="val">${r[2]}</div><div>${r[3]}</div></div>`).join('');
+ // tips
+ const T=[];
+ if(tc<0.03)T.push(['bad',`ตัวอย่างดูดกลืนรังสีเกือบหมด (ทะลุ ${(tc*100).toFixed(2)}%) เพิ่มพลังงานเป็นราว ${suggestE()} keV`]);
+ else if(tc>0.85)T.push(['warn','รังสีทะลุเกือบหมด ภาพจะจาง ลองลดพลังงาน หรือถอยฉากห่างเพื่อใช้ phase contrast']);
+ else T.push(['ok','พลังงานเหมาะกับขนาดและวัสดุของตัวอย่าง']);
+ if(!m.fit)T.push(['warn',`ตัวอย่างใหญ่กว่าพื้นที่ภาพ → เป็น local tomography ภาพตัดจะมีขอบสว่างเพี้ยน ใช้เลนส์ที่กำลังขยายต่ำลง หรือยอมรับแล้วดูเฉพาะกลางภาพ`]);
+ if(m.Rk>2*m.pix*1.5)T.push(['warn',`ฉาก ${m.t} µm หนาเกินไปสำหรับเลนส์ ${m.M}× (ภาพเบลอ ${fmt(m.Rk,1)} µm) ใช้ฉากที่บางลง`]);
+ if(m.sat)T.push(['bad','กล้องอิ่มตัว ลดเวลาเปิดรับแสง']);else if(m.counts<500)T.push(['warn','สัญญาณน้อย ภาพมีนอยส์มาก เพิ่มเวลาเปิดรับแสง หรือใช้ฉากที่หนาขึ้น (แลกกับความคม)']);
+ if(st.n<m.nNeed*0.3)T.push(['warn',`จำนวนมุมน้อยมากเทียบกับที่ควรใช้ (${m.nNeed}) ภาพตัดจะมีริ้วรัศมี`]);
+ if(corEff()!==0)T.push(['warn','แกนหมุนเยื้องจากกลาง: ขอบวัตถุในภาพตัดจะซ้อนเป็นวง/เป็นรูปเสี้ยว ต้องหาจุดศูนย์กลางการหมุนให้ตรงก่อนสร้างภาพ']);
+ if(!st.ring)T.push(['info','ปิดการลบวงแหวน: พิกเซลที่ตอบสนองไม่เท่าคนอื่นจะกลายเป็นวงแหวนในภาพตัด']);
+ if(!st.filt)T.push(['info','ปิดฟิลเตอร์: ภาพตัดจะเบลอฟุ้ง เพราะ back projection เฉย ๆ ทำให้ทุกจุดมีรัศมีฟุ้ง']);
+ if(st.preset==='seed'&&m.w<0.7*m.pix)T.push(['info','ตัวอย่างอินทรีย์ดูดกลืนรังสีน้อย ลองถอยฉากห่าง (เพิ่ม z) เพื่อให้เห็นขอบด้วย phase contrast']);
+ $('tips').innerHTML=T.map(([k,t])=>`<li class="${k}">${t}</li>`).join('');
+ drawScheme();checkMission(m);updateSwitch(m);
+}
+function suggestE(){for(let E=8;E<=40;E+=0.5){if(Math.exp(-mu(S.host,E)*S.D/1000)>=0.15)return E;}return 40;}
+
+// ---------- reconstruction ----------
+const NB=128;
+function sliceTruth(v){ // µ map (1/mm) on NB grid over fovw
+ const m=model(),g=new Float32Array(NB*NB),du=m.fovw*1000/NB;
+ for(let j=0;j<NB;j++)for(let i=0;i<NB;i++){const x=(i-NB/2+0.5)*du,y=(j-NB/2+0.5)*du;let val=0;
+  for(const f of S.f){let inside=false;if(f.t==='sph'){const rr=f.r*f.r-(v-f.c[2])**2;inside=rr>0&&(x-f.c[0])**2+(y-f.c[1])**2<rr;}else inside=v>=f.z0&&v<=f.z1&&(x-f.c[0])**2+(y-f.c[1])**2<f.r*f.r;
+   if(inside)val+=(mu(f.m,m.E)-mu(f.host,m.E))*(f.scale||1);}
+  g[j*NB+i]=val;}return g;}
+function sinogram(v,nA){
+ const m=model(),du=m.fovw*1000/NB,wt=weights(m.E),out=[],corU=corEff()*du*0.35;
+ const sig=1/Math.sqrt(Math.max(1,Math.min(m.counts,m.cam.fw))); const zum=m.z*1000;
+ const rings=[[Math.round(NB*0.62),0.18],[Math.round(NB*0.41),-0.14],[Math.round(NB*0.55),0.1],[Math.round(NB*0.47),0.08]];
+ for(let a=0;a<nA;a++){const th=a*Math.PI/nA,c=Math.cos(th),s=Math.sin(th);const pA=new Float32Array(NB),pP=new Float32Array(NB);
+  for(let k=0;k<NB;k++){const u=(k-NB/2+0.5)*du+corU;let A=0,P=0;
+   for(let q=0;q<S.f.length;q++){const f=S.f[q];let L=0;
+    if(f.t==='sph'){const r2=f.r*f.r-(v-f.c[2])**2;if(r2>0){const uc=f.c[0]*c-f.c[1]*s;const d2=(u-uc)**2;if(d2<r2)L=2*Math.sqrt(r2-d2);}}
+    else if(v>=f.z0&&v<=f.z1){const uc=f.c[0]*c-f.c[1]*s;const d2=(u-uc)**2;if(d2<f.r*f.r)L=2*Math.sqrt(f.r*f.r-d2);}
+    if(L>0){A+=wt[q].dm*L;P+=wt[q].dd*L;}}
+   pA[k]=A;pP[k]=P;}
+  const row=new Float32Array(NB);
+  for(let k=0;k<NB;k++){let lap=0;if(k>0&&k<NB-1)lap=(pP[k-1]+pP[k+1]-2*pP[k])/(du*du);
+   let I=Math.exp(-pA[k])*(1+Math.max(-0.9,Math.min(1.5,zum*lap*0.6)));I=Math.max(1e-4,I);
+   I*=1+sig/Math.sqrt(Math.max(I,1e-3))*gaussNoise();
+   let val=-Math.log(Math.max(I,1e-4));
+   if(!st.ring)for(const[kk,dv]of rings)if(k===kk)val+=dv*Math.max(1,-Math.log(Math.max(m.Tc,0.01)));
+   if(!st.flat)val+=0.35*(1-flatAt(k/NB,0.5+st.h/200))+0.08*Math.sin(a*0.37);
+   else if(!flatOK()){const r=flatAt(k/NB,0.5+st.h/200,st.flatM,st.flatT)/Math.max(0.05,flatAt(k/NB,0.5+st.h/200));val+=Math.log(Math.max(0.05,r))*0.8;}
+   row[k]=val;}
+  const sb=m.sDef/du;out.push(sb>0.3?blur2D(row,NB,1,sb):row);}
+ return {rows:out,du};}
+const ker=(()=>{const k=new Float32Array(2*NB);for(let n=-NB+1;n<NB;n++)k[n+NB]=n===0?0.25:(n%2?-1/(Math.PI*Math.PI*n*n):0);return k;})();
+function filterRow(p){const q=new Float32Array(NB);for(let k=0;k<NB;k++){let z=0;for(let l=0;l<NB;l++)z+=p[l]*ker[k-l+NB];q[k]=z;}return q;}
+let recState=null;
+function prepRecon(){const m=model();const ratio=st.n/Math.max(1,m.nNeed);const nA=Math.round(Math.max(6,Math.min(360,ratio*200)));
+ const v=st.h/100*m.fovh*1000/2;const sg=sinogram(v,nA);
+ recState={nA,sg,rec:new Float32Array(NB*NB),k:0,truth:sliceTruth(v),v,filtered:sg.rows.map(r=>st.filt?filterRow(r):r)};}
+function bpStep(k){const R=recState,th=k*Math.PI/R.nA,c=Math.cos(th),s=Math.sin(th),q=R.filtered[k];
+ for(let j=0;j<NB;j++){const y=j-NB/2+0.5;for(let i=0;i<NB;i++){const x=i-NB/2+0.5,u=x*c+y*s+NB/2-0.5,kk=Math.floor(u),f=u-kk;if(kk<0||kk>=NB-1)continue;R.rec[j*NB+i]+=q[kk]*(1-f)+q[kk+1]*f;}}}
+function paintGray(canvas,arr,w,h,lo,hi){const off=document.createElement('canvas');off.width=w;off.height=h;const o=off.getContext('2d'),d=o.createImageData(w,h);
+ for(let n=0;n<w*h;n++){let v=(arr[n]-lo)/((hi-lo)||1);v=Math.max(0,Math.min(1,v))*255;d.data[4*n]=d.data[4*n+1]=d.data[4*n+2]=v;d.data[4*n+3]=255;}
+ o.putImageData(d,0,0);const g=canvas.getContext('2d');g.imageSmoothingEnabled=true;g.clearRect(0,0,canvas.width,canvas.height);g.drawImage(off,0,0,canvas.width,canvas.height);}
+function pct(arr,p){const a=Array.from(arr).sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.max(0,Math.floor(p*a.length)))];}
+function drawRecon(){const R=recState;if(!R)return;
+ const sv=new Float32Array(NB*R.nA);for(let a=0;a<R.k;a++)sv.set(R.sg.rows[a],a*NB);
+ let smax=0;for(const r of R.sg.rows)for(const v of r)smax=Math.max(smax,v);paintGray($('sino'),sv,NB,R.nA,0,smax||1);
+ const hi=pct(R.rec,0.995),lo=st.filt?Math.min(0,pct(R.rec,0.01)):pct(R.rec,0.01);paintGray($('rec'),R.rec,NB,NB,lo,hi);
+ paintGray($('truth'),R.truth,NB,NB,Math.min(0,pct(R.truth,0.005)),pct(R.truth,0.995)||1);
+ $('pbar').style.width=(100*R.k/R.nA).toFixed(1)+'%';}
+function fullRecon(){prepRecon();for(let k=0;k<recState.nA;k++)bpStep(k);recState.k=recState.nA;drawRecon();
+ $('scanInfo').textContent=`ใช้ ${recState.nA} มุมในการจำลอง (เทียบสัดส่วนกับ ${st.n} ภาพจริง) · กริด ${NB}×${NB}`;}
+let scanStart=0;
+function startScan(){if(scanning){scanning=false;$('scanBtn').textContent='▶ เริ่มสแกน';return;}
+ prepRecon();scanning=true;scanStart=performance.now();$('scanBtn').textContent='■ หยุดสแกน';$('scanSub').textContent='กำลังสแกน…';}
+function scanTick(){if(!scanning)return;const R=recState;const per=Math.max(1,Math.ceil(R.nA/240));
+ for(let i=0;i<per&&R.k<R.nA;i++){bpStep(R.k);R.k++;}
+ theta=R.k/R.nA*Math.PI;drawRecon();const m=model();
+ $('scanInfo').textContent=`มุม ${(theta*180/Math.PI).toFixed(1)}° · ภาพที่ ${Math.round(R.k/R.nA*st.n)} / ${st.n} · เวลาจริงโดยประมาณ ${fmtTime(R.k/R.nA*m.scanS)} จาก ${fmtTime(m.scanS)}`;
+ if(R.k>=R.nA){scanning=false;$('scanBtn').textContent='▶ เริ่มสแกน';$('scanSub').textContent='สแกนเสร็จ · ปรับค่าแล้วภาพตัดจะคำนวณใหม่ทันที';missionScanDone=true;checkMission(model());}}
+
+// ---------- missions ----------
+let missionScanDone=false;
+const MISSIONS={
+ m1:{name:'1 · เห็นรอยร้าวในอลูมิเนียม',preset:'al',desc:'ตั้งค่าให้รอยร้าวบาง ๆ ในแท่งอลูมิเนียมเห็นในภาพตัด: ตัวอย่างต้องอยู่ในภาพ ความละเอียด ≤ 4 µm รังสีทะลุ 10–60% มุมพอ แล้วกดสแกน',
+  ok:m=>m.fit&&m.res<=4&&m.Tc>=0.1&&m.Tc<=0.6&&st.n>=m.nNeed*0.8&&corEff()===0&&Math.abs(m.defoc)<=m.dof/2&&flatOK()&&st.filt},
+ m2:{name:'2 · เมล็ดพืชให้เห็นขอบ',preset:'seed',desc:'สารอินทรีย์ดูดกลืนรังสีน้อย ใช้ phase contrast: ริ้วเฟสต้อง ≥ ขนาดพิกเซล ตัวอย่างอยู่ในภาพ และไม่อิ่มตัว แล้วกดสแกน',
+  ok:m=>m.fit&&m.w>=0.7*m.pix&&m.w<=8*m.res&&!m.sat&&st.n>=m.nNeed*0.5},
+ m3:{name:'3 · สแกนให้เร็วที่สุด',preset:'rock',desc:'สแกนเม็ดหินให้เสร็จภายใน 2 นาที โดยภาพยังใช้ได้: ทะลุ ≥ 10% สัญญาณ ≥ 500 e⁻ ไม่อิ่มตัว ตัวอย่างอยู่ในภาพ และมุม ≥ 50% ของที่ควรใช้',
+  ok:m=>m.scanS<=120&&m.Tc>=0.1&&m.counts>=500&&!m.sat&&m.fit&&st.n>=m.nNeed*0.5}};
+(function buildMissions(){const box=$('missions');for(const id in MISSIONS){const b=document.createElement('button');b.className='chip';b.textContent=MISSIONS[id].name;b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{mission=id;missionScanDone=false;document.querySelectorAll('#missions .chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));$('preset').value=MISSIONS[id].preset;setPreset(MISSIONS[id].preset);};box.appendChild(b);}})();
+function checkMission(m){const box=$('mbox');if(!mission){box.className='mbox';return;}const M=MISSIONS[mission];const ok=M.ok(m);
+ box.className='mbox'+(ok&&missionScanDone?' done':'');box.innerHTML=(ok&&missionScanDone?'✓ สำเร็จ! ':'')+M.desc+(ok&&!missionScanDone?'<br><b>ค่าผ่านเงื่อนไขแล้ว · กดเริ่มสแกนเพื่อยืนยัน</b>':'');}
+
+// ---------- controls wiring ----------
+function chips(boxId,vals,cur,fmtv,cb){const box=$(boxId);box.innerHTML='';for(const v of vals){const b=document.createElement('button');b.className='chip';b.textContent=fmtv(v);b.setAttribute('aria-pressed',String(v===cur));b.onclick=()=>{box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');cb(v);};box.appendChild(b);}}
+chips('objChips',objs,st.obj,v=>v+'×',v=>switchObj(v));
+chips('objChips2',objs,st.obj,v=>v+' × · NA '+OBJ[v].NA,v=>switchObj(v));
+chips('scChips',SCINT,st.t,v=>v+' µm',v=>{st.t=v;$('actMsg').textContent='เปลี่ยนฉากเรืองแสง: ระนาบโฟกัสเลื่อน และฝุ่นบนฉากไม่เหมือนเดิม ต้องโฟกัสและถ่าย flat ใหม่';changed();});
+chips('viewChips',['raw','flatf','corr','ln'],st.view,v=>({raw:'ดิบ',flatf:'flat',corr:'ปรับแก้',ln:'−ln'})[v],v=>{st.view=v;drawCam();});
+const bind=(id,key,conv=Number)=>$(id).addEventListener('input',e=>{st[key]=e.target.type==='checkbox'?e.target.checked:conv(e.target.value);changed();});
+bind('E','E');bind('exp','expIdx');bind('z','z');bind('n','n');bind('cor','corFix');bind('h','h');
+bind('filt','filt');bind('ring','ring');bind('flat','flat');bind('spin','spin');bind('cam','cam',String);
+$('preset').addEventListener('input',e=>setPreset(e.target.value));
+function setPreset(p){st.preset=p;S=buildSample(p);missionScanDone=false;changed();}
+$('scanBtn').onclick=startScan;
+let pending=false;
+function changed(){missionScanDone=false;update();if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;drawCam();if(!scanning)fullRecon();});}}
+
+// ---------- เปลี่ยนเลนส์: ระยะ โฟกัส แกนหมุน flat ----------
+function syncChips(){for(const id of['objChips','objChips2'])$(id).querySelectorAll('.chip').forEach((c,i)=>c.setAttribute('aria-pressed',String(objs[i]===st.obj)));
+ $('scChips').querySelectorAll('.chip').forEach((c,i)=>c.setAttribute('aria-pressed',String(SCINT[i]===st.t)));}
+function switchObj(v){if(v===st.obj)return;const from=st.obj;st.prevObj=from;st.obj=v;syncChips();af=null;
+ $('actMsg').textContent=`เปลี่ยน ${from}× → ${v}×: สเตจโฟกัสยังอยู่ที่เดิม ภาพจึงอาจหลุดโฟกัส · flat เดิมใช้ไม่ได้ · แกนหมุนบนภาพย้ายไป`;changed();}
+function fmtUm(x){const a=Math.abs(x);return (x<0?'−':'+')+(a>=1000?(a/1000).toFixed(2)+' มม.':a.toFixed(a<10?1:0)+' µm');}
+// ภาพขยาย 1:1 สำหรับโฟกัส
+const FW=96;let cropCache={key:'',A:null};
+function cropBase(){const m=model();const key=[st.obj,st.cam,st.E,st.preset].join('|');
+ if(cropCache.key!==key){const fov=FW*m.pix/1000;const hf=S.f[0],edge=(hf.c[0]||0)+hf.r;const u0=edge-FW*m.pix*0.3,v0=-S.D*0.08;const pr=project2D(FW,FW,fov,fov,0,m.E,0,u0,v0);const T=new Float32Array(FW*FW);for(let n=0;n<FW*FW;n++)T[n]=Math.exp(-pr.A[n]);cropCache={key,T};}
+ return cropCache.T;}
+function sharpOf(a){let s=0;for(let j=1;j<FW-1;j++)for(let i=1;i<FW-1;i++){const n=j*FW+i;const gx=a[n+1]-a[n-1],gy=a[n+FW]-a[n-FW];s+=gx*gx+gy*gy;}return s;}
+function cropAt(stage,noise){const m=model();const T=cropBase();const sd=Math.max(0,Math.abs(stage-bestFocus(st.obj,st.t))-m.dof/2)*2*m.NA/2.35;
+ const sg=Math.sqrt((m.Rk/2.35)**2+sd*sd)/m.pix;let a=blur2D(T,FW,FW,sg);
+ if(noise){const b=new Float32Array(FW*FW);const sig=1/Math.sqrt(Math.max(1,Math.min(m.counts,m.cam.fw)));for(let n=0;n<FW*FW;n++)b[n]=a[n]*(1+sig/Math.sqrt(Math.max(a[n],0.02))*gaussNoise());a=b;}
+ return a;}
+let sharpRefKey='',sharpRef=1;
+function sharpNorm(stage){const m=model();const key=[st.obj,st.cam,st.E,st.preset,st.t,st.parfocal].join('|');
+ if(key!==sharpRefKey){sharpRefKey=key;sharpRef=sharpOf(cropAt(bestFocus(st.obj,st.t),false))||1;}
+ return sharpOf(cropAt(stage,false))/sharpRef;}
+function drawFocus(){const m=model();const a=cropAt(st.fstage,true);const g=$('fcv').getContext('2d');const id=g.createImageData(FW,FW);
+ let lo=1e9,hi=-1e9;for(const v of a){lo=Math.min(lo,v);hi=Math.max(hi,v);}
+ for(let n=0;n<FW*FW;n++){const v=Math.max(0,Math.min(1,(a[n]-lo)/((hi-lo)||1)))*255;id.data[4*n]=id.data[4*n+1]=id.data[4*n+2]=v;id.data[4*n+3]=255;}
+ const off=document.createElement('canvas');off.width=FW;off.height=FW;off.getContext('2d').putImageData(id,0,0);g.imageSmoothingEnabled=false;g.drawImage(off,0,0,192,192);
+ const bar=10/m.pix;g.fillStyle='#f0a04b';g.fillRect(8,180,bar*2,3);g.font='11px IBM Plex Mono, monospace';g.fillText('10 µm',8,174);
+ const sh=sharpNorm(st.fstage);$('fSharp').textContent=Math.round(Math.min(1,sh)*100)+'%';$('fbar').style.width=Math.round(Math.min(1,sh)*100)+'%';
+ const ok=Math.abs(m.defoc)<=m.dof/2;$('fDef').textContent=fmtUm(m.defoc);$('fDef').style.color=ok?'var(--ok)':(Math.abs(m.defoc)<=2*m.dof?'var(--warn)':'var(--bad)');
+ drawCurve();}
+let af=null;
+function startAF(){const m=model();const R=st.parfocal?Math.max(6*m.dof,150):3000;const N=st.parfocal?41:121;
+ af={phase:'coarse',c:st.fstage,R,N,i:0,pts:[],lo:st.fstage-R,hi:st.fstage+R};$('actMsg').textContent='ออโต้โฟกัส: สแกนหยาบ ±'+Math.round(R)+' µm…';}
+function afTick(){if(!af||af.done)return;const m=model();
+ for(let rep=0;rep<2;rep++){if(af.i>=af.N){
+   const ph=af.pts.filter(p=>p.ph===af.phase),mx=Math.max(...ph.map(p=>p.s)),top=ph.filter(p=>p.s>=mx*0.97);const best={x:top.reduce((a,p)=>a+p.x,0)/top.length};
+   if(af.phase==='coarse'){const step=2*af.R/(af.N-1);const R2=Math.max(step,2*m.dof,10);af.phase='fine';af.c=best.x;af.R=R2;af.N=25;af.i=0;$('actMsg').textContent='ออโต้โฟกัส: สแกนละเอียด ±'+Math.round(R2)+' µm…';continue;}
+   st.fstage=Math.round(best.x*10)/10;af.done=true;$('actMsg').textContent=`ออโต้โฟกัสเสร็จ: เลื่อนสเตจไป ${fmtUm(st.fstage)} (ระนาบโฟกัสห่างจริง ${fmtUm(st.fstage-bestFocus(st.obj,st.t))})`;changed();return;}
+  const x=af.c-af.R+2*af.R*af.i/(af.N-1);const sv=sharpNorm(x)*(1+0.02*gaussNoise());af.pts.push({x,s:sv,ph:af.phase});st.fstage=x;af.i++;}
+ $('fpos').value=Math.round(st.fstage);update();drawFocus();}
+function drawCurve(){const c=$('fcurve'),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+ const m=model();let lo,hi;if(af&&af.pts.length){lo=Math.min(...af.pts.map(p=>p.x),st.fstage);hi=Math.max(...af.pts.map(p=>p.x),st.fstage);}else{const R=Math.max(4*m.dof,60);lo=st.fstage-R;hi=st.fstage+R;}
+ if(hi-lo<1){hi+=1;lo-=1;}const X=x=>8+(W-16)*(x-lo)/(hi-lo),Y=s=>H-14-(H-26)*Math.min(1.1,s)/1.1;
+ g.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line');g.beginPath();g.moveTo(8,H-14);g.lineTo(W-8,H-14);g.stroke();
+ if(af)for(const p of af.pts){g.fillStyle=p.ph==='fine'?'#2c9a6b':'#d9822b';g.beginPath();g.arc(X(p.x),Y(p.s),2.2,0,7);g.fill();}
+ g.strokeStyle='#d62a20';g.lineWidth=1.5;g.beginPath();g.moveTo(X(st.fstage),6);g.lineTo(X(st.fstage),H-14);g.stroke();g.lineWidth=1;
+ g.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');g.font='10px IBM Plex Mono, monospace';g.fillText(fmtUm(lo),8,H-2);const tx=fmtUm(hi);g.fillText(tx,W-8-g.measureText(tx).width,H-2);}
+// แผนผังระยะในแนวแสง (คลี่กระจกออก)
+let opt={stage:0,pf:PARF,wd:34,na:0.14,t:20};
+function optTarget(){const m=model();return {stage:st.fstage,pf:PARF+(st.parfocal?0:m.o.pf),wd:m.o.WD,na:m.NA,t:st.t};}
+function drawOpt(){const tg=optTarget();let moving=false;for(const k in tg){const d=tg[k]-opt[k];if(Math.abs(d)>1e-3*(Math.abs(tg[k])+1)){opt[k]+=d*(reduce?1:0.18);moving=true;}else opt[k]=tg[k];}
+ const m=model(),k=2.55,cx0=180,ys=380; // ys = ระนาบฉากเรืองแสง
+ const yShoulder=ys-(PARF+opt.stage/1000)*k-(opt.pf-PARF)*k*0; // บ่าเลนส์อยู่ที่ตำแหน่งสเตจ
+ const yS=ys-(PARF+opt.stage/1000)*k;           // ตำแหน่งบ่า (เลื่อนตามสเตจ)
+ const yFront=yS+(opt.pf-opt.wd)*k;              // ปลายเลนส์
+ const yFocus=yS+opt.pf*k;                       // ระนาบที่เลนส์โฟกัส
+ const defPx=Math.max(-46,Math.min(46,(m.defoc)*(Math.abs(m.defoc)>500?0.03:0.25)));
+ const half=Math.min(60,opt.wd*k*opt.na/Math.sqrt(1-opt.na*opt.na));
+ const col='var(--muted)';let h='';
+ h+=`<rect x="${cx0-30}" y="14" width="60" height="22" rx="3" fill="var(--metal2)" stroke="var(--metal)"/><rect x="${cx0-20}" y="36" width="40" height="4" fill="var(--glass-edge)"/><text x="${cx0+40}" y="30" class="sm">กล้อง (เซนเซอร์)</text>`;
+ h+=`<ellipse cx="${cx0}" cy="62" rx="26" ry="5" fill="var(--glass)" stroke="var(--glass-edge)"/><text x="${cx0+40}" y="58" class="sm">tube lens f = ${FTL} มม.</text><text x="${cx0+40}" y="72" class="mn">เลนส์ถึงเซนเซอร์ ≈ ${FTL} มม. (ย่อไว้)</text>`;
+ h+=`<path d="M${cx0-34} 46 l6 -4 l6 4 l6 -4" fill="none" stroke="${col}"/>`;
+ h+=`<rect x="${cx0-18}" y="68" width="36" height="${Math.max(4,yS-68)}" fill="var(--vis-soft)"/>`;
+ h+=`<text x="${cx0+40}" y="${(68+yS)/2+2}" class="sm">ช่วงลำแสงขนาน (infinity space)</text>`;
+ h+=`<rect x="${cx0-46}" y="${yS-7}" width="92" height="7" rx="2" fill="var(--metal)" opacity=".7"/>`;
+ h+=`<rect x="${cx0-16}" y="${yS}" width="32" height="${Math.max(4,yFront-yS)}" rx="3" fill="var(--metal2)" stroke="var(--metal)"/>`;
+ h+=`<rect x="${cx0-11}" y="${yFront-4}" width="22" height="4" fill="var(--glass)" stroke="var(--glass-edge)"/>`;
+ h+=`<text x="${cx0}" y="${yS+16}" text-anchor="middle" class="mn">${m.M}×</text>`;
+ h+=`<polygon points="${cx0-half},${yFront} ${cx0+half},${yFront} ${cx0},${ys}" fill="var(--vis-soft)"/>`;
+ h+=`<rect x="${cx0-70}" y="${ys}" width="140" height="${Math.max(3,Math.min(12,opt.t/8))}" fill="var(--vis)" opacity=".85"/>`;
+ h+=`<line x1="${cx0-80}" y1="${ys+defPx}" x2="${cx0+80}" y2="${ys+defPx}" stroke="#d62a20" stroke-dasharray="4 3"/>`;
+ // dimension: parfocal (left), WD (right)
+ const dimL=cx0-82,dimR=cx0+78;
+ h+=`<line x1="${dimL}" y1="${yS}" x2="${dimL}" y2="${ys}" stroke="${col}"/><line x1="${dimL-5}" y1="${yS}" x2="${dimL+5}" y2="${yS}" stroke="${col}"/><line x1="${dimL-5}" y1="${ys}" x2="${dimL+5}" y2="${ys}" stroke="${col}"/>`;
+ h+=`<text x="${dimL-8}" y="${(yS+ys)/2-6}" text-anchor="end" class="sm">ระยะ parfocal</text><text x="${dimL-8}" y="${(yS+ys)/2+9}" text-anchor="end" class="mn">${opt.pf.toFixed(2)} มม.</text>`;
+ h+=`<line x1="${dimR}" y1="${yFront}" x2="${dimR}" y2="${ys}" stroke="var(--acc)"/><line x1="${dimR-5}" y1="${yFront}" x2="${dimR+5}" y2="${yFront}" stroke="var(--acc)"/><line x1="${dimR-5}" y1="${ys}" x2="${dimR+5}" y2="${ys}" stroke="var(--acc)"/>`;
+ h+=`<text x="${dimR+8}" y="${(yFront+ys)/2-4}" class="lb" style="fill:var(--acc)">WD ${opt.wd.toFixed(1)} มม.</text><text x="${dimR+8}" y="${(yFront+ys)/2+11}" class="mn">ปลายเลนส์ → ฉาก</text>`;
+ h+=`<text x="${cx0+50}" y="${yS-10}" class="sm">บ่าเลนส์ (ยึดกับสเตจโฟกัส)</text>`;
+ h+=`<text x="${cx0-72}" y="${ys+28}" class="sm">ฉากเรืองแสง ${m.t} µm</text>`;
+ h+=`<text x="${cx0+84}" y="${ys+18}" class="mn" style="fill:#d62a20">เส้นแดง = ระนาบโฟกัส ${fmtUm(m.defoc)}</text>`;
+ h+=`<text x="${cx0-72}" y="${ys+44}" class="mn">มุมกรวยแสงรับ ±${(Math.asin(m.NA)*180/Math.PI).toFixed(1)}° (NA ${m.NA})</text>`;
+ $('optAxis').innerHTML=h;return moving;}
+let optMoving=true;
+// checklist + table
+function recScint(m){let best=null;for(const t of SCINT){const Rk=Math.sqrt((0.18/m.NA)**2+(0.075*t*m.NA)**2);if(t<=m.dof*1.2&&Rk<=3*m.pix)best=t;}return best??SCINT[0];}
+function updateSwitch(m){
+ $('swSub').textContent=st.prevObj?`เปลี่ยนล่าสุด ${st.prevObj}× → ${st.obj}×`:'ลองกดเปลี่ยนเลนส์ แล้วดูว่าอะไรเพี้ยนบ้าง';
+ $('o-f').textContent=fmtUm(st.fstage)+' จากตำแหน่งอ้างอิง';if(document.activeElement!==$('fpos'))$('fpos').value=Math.round(st.fstage);
+ const rs=recScint(m),hgt=(S.top-Math.max(S.bot,-S.D/2*1.2))/1000,nh=Math.max(1,Math.ceil(hgt/(m.fovh*0.9)));
+ const C=[
+  [Math.abs(m.defoc)<=m.dof/2,'ปรับโฟกัสใหม่',`ระยะ WD ของ ${m.M}× = ${m.o.WD} มม. · ยอมให้หลุดได้ ±${(m.dof/2).toFixed(1)} µm (DOF/2)`,fmtUm(m.defoc),'เลื่อนสเตจโฟกัส หรือกดออโต้โฟกัส'],
+  [st.t===rs||(st.t<=m.dof*1.2&&m.Rk<=3*m.pix),'ใช้ฉากเรืองแสงให้เข้ากับเลนส์',`ฉากควรบางกว่า DOF (${m.dof.toFixed(1)} µm) · แนะนำ ${rs} µm`,st.t+' µm','กด "เปลี่ยนฉากที่แนะนำ" แล้วโฟกัส/ถ่าย flat ใหม่'],
+  [m.fit,'ตัวอย่างอยู่ในภาพ และอยู่กลางแกนหมุน',`พื้นที่ภาพ ${m.fovw.toFixed(2)} มม. · ตัวอย่าง Ø${(S.D/1000).toFixed(1)} มม. · ต้องจัดตัวอย่างให้เยื้องแกน < ${(m.fovw/2*1000*0.1).toFixed(0)} µm`,m.fit?'พอดี':'ล้นภาพ','เลือกเลนส์กำลังขยายต่ำลง หรือสแกนแบบ local tomography'],
+  [flatOK(),'ถ่าย flat / dark ใหม่',`flat เดิมถ่ายที่ ${st.flatM}× ฉาก ${st.flatT} µm · ลำแสงและฝุ่นบนฉากอยู่คนละตำแหน่งในภาพแล้ว`,flatOK()?'ใหม่':'เก่า','กด "ถ่าย flat/dark ใหม่"'],
+  [corEff()===0,'หาตำแหน่งแกนหมุนบนภาพใหม่',`แกนแสงของแต่ละเลนส์เยื้องกันเล็กน้อย และขนาดพิกเซลเปลี่ยน ตำแหน่งแกนหมุนเป็นพิกเซลจึงเปลี่ยน`,corEff()===0?'ตรง':'ยังไม่หา','กด "หาแกนหมุนอัตโนมัติ"'],
+  [!m.sat&&m.counts>=500,'ปรับเวลาเปิดรับแสง',`พิกเซลเล็กลง → แสงต่อพิกเซลน้อยลง (∝ 1/M²) · ตอนนี้ ${Math.round(m.counts).toLocaleString()} e⁻`,m.ex+' ms','กด "ปรับเวลาเปิดรับแสง"'],
+  [st.n>=m.nNeed*0.8,'ตั้งจำนวนมุมใหม่',`ควร ≈ ${m.nNeed.toLocaleString()} ภาพ (ตามความกว้างเป็นพิกเซล)`,st.n.toLocaleString(),'กด "ตั้งจำนวนมุมตามที่แนะนำ"'],
+  [!(m.w>8*m.res),'ทบทวนระยะตัวอย่าง → ฉาก',`ริ้วเฟส √(λz) = ${m.w.toFixed(2)} µm เทียบความละเอียด ${m.res.toFixed(2)} µm`,m.z+' มม.','ถ้าริ้วฟุ้งเกิน ให้ลด z'],
+ ];
+ const done=C.filter(c=>c[0]).length;$('ckCount').textContent=`· เสร็จ ${done}/${C.length}`;
+ let html=C.map(([ok,t,d,v,act])=>`<div class="ck"><div class="ic" style="color:var(--${ok?'ok':'warn'})">${ok?'✓':'!'}</div><div><div class="t">${t}</div><div class="d">${d}${ok?'':' · <b style="color:var(--warn);font-weight:500">'+act+'</b>'}</div></div><div class="val">${v}</div></div>`).join('');
+ html+=`<div class="ck"><div class="ic" style="color:var(--info)">i</div><div><div class="t">สอบเทียบขนาดพิกเซล</div><div class="d">ถ่ายเป้าทดสอบความละเอียด (เช่น เป้าเส้นลาย) แล้วยืนยันว่าได้ ${m.pix.toFixed(3)} µm/พิกเซล</div></div><div class="val">${m.pix.toFixed(3)} µm</div></div>`;
+ html+=`<div class="ck"><div class="ic" style="color:var(--info)">i</div><div><div class="t">จำนวนช่วงความสูงที่ต้องสแกน</div><div class="d">ตัวอย่างสูงราว ${hgt.toFixed(1)} มม. · ภาพสูง ${m.fovh.toFixed(2)} มม. (เผื่อซ้อน 10%)</div></div><div class="val">${nh} ช่วง</div></div>`;
+ $('checklist').innerHTML=html;
+ const cam=m.cam;
+ $('otab').innerHTML='<tr><th>เลนส์</th><th>NA</th><th>f (มม.)</th><th>WD (มม.)</th><th>parfocal (มม.)</th><th>DOF (µm)</th><th>พิกเซล (µm)</th><th>พื้นที่ภาพ (มม.)</th><th>ฉากแนะนำ</th></tr>'+
+  objs.map(o=>{const O=OBJ[o],NA=O.NA,pix=cam.p/o,dof=1.84*0.535/(NA*NA);const rsx=recScint({NA,dof,pix});return `<tr class="${o===st.obj?'cur':''}"><td>${o}×</td><td>${NA}</td><td>${(FTL/o).toFixed(0)}</td><td>${O.WD}</td><td>${(PARF+(st.parfocal?0:O.pf)).toFixed(2)}</td><td>${dof<100?dof.toFixed(1):dof.toFixed(0)}</td><td>${pix<1?pix.toFixed(3):pix.toFixed(2)}</td><td>${(cam.nx*pix/1000).toFixed(2)}</td><td>${rsx} µm</td></tr>`;}).join('');
+ optMoving=true;}
+// ปุ่ม
+document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{st.fstage+=+b.dataset.nudge;af=null;changed();});
+$('fpos').addEventListener('input',e=>{st.fstage=+e.target.value;af=null;changed();});
+$('afBtn').onclick=()=>startAF();
+$('parf').addEventListener('input',e=>{st.parfocal=e.target.checked;$('actMsg').textContent=st.parfocal?'เลนส์ parfocal: เปลี่ยนเลนส์แล้วโฟกัสเลื่อนแค่ไม่กี่สิบไมครอน':'เลนส์ไม่ parfocal: เปลี่ยนเลนส์แล้วต้องเลื่อนสเตจเป็นมิลลิเมตร';af=null;changed();});
+$('flatBtn').onclick=()=>{$('actMsg').textContent='เลื่อนตัวอย่างออก ถ่าย flat 20 ภาพ + ปิดชัตเตอร์ถ่าย dark 20 ภาพ…';setTimeout(()=>{st.flatM=st.obj;st.flatT=st.t;$('actMsg').textContent=`ถ่าย flat/dark ใหม่แล้ว (${st.obj}× · ฉาก ${st.t} µm)`;changed();},700);};
+$('corBtn').onclick=()=>{const target=axisPx();$('actMsg').textContent='ถ่ายภาพที่ 0° และ 180° แล้วหาจุดที่ภาพสมมาตรกัน…';
+ const iv=setInterval(()=>{if(st.corFix===target){clearInterval(iv);$('actMsg').textContent=`แกนหมุนอยู่ห่างกลางภาพ ${target>0?'+':''}${target} พิกเซล (${(target*model().pix).toFixed(1)} µm) · ชดเชยแล้ว`;return;}st.corFix+=Math.sign(target-st.corFix);$('cor').value=st.corFix;changed();},60);};
+$('expBtn').onclick=()=>{const m=model();const ex=Math.max(10,Math.min(1000,3500/(m.F*m.pix*m.pix*m.eff)));st.expIdx=Math.round(50*Math.log10(ex/10));$('exp').value=st.expIdx;
+ const m2=model();$('actMsg').textContent=`ตั้งเวลาเปิดรับแสง ${m2.ex} ms ให้ได้ราว ${Math.round(m2.counts).toLocaleString()} e⁻ ต่อพิกเซล`+(ex>=1000?' (ชนเพดาน 1,000 ms)':'');changed();};
+$('nBtn').onclick=()=>{const m=model();st.n=Math.max(30,Math.min(3600,Math.round(m.nNeed/30)*30));$('n').value=st.n;$('actMsg').textContent=`ตั้งจำนวนภาพเป็น ${st.n}`+(m.nNeed>3600?' (ชนเพดาน 3,600)':'');changed();};
+$('scBtn').onclick=()=>{const m=model();const t=recScint(m);if(t===st.t){$('actMsg').textContent='ใช้ฉากที่แนะนำอยู่แล้ว';return;}st.t=t;syncChips();$('actMsg').textContent=`เปลี่ยนฉากเป็น ${t} µm: ระนาบโฟกัสเลื่อน และต้องถ่าย flat ใหม่`;changed();};
+let lastFocus=0;
+
+// ---------- main loop ----------
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastCam=0;
+function loop(t){
+ if(scanning)scanTick();
+ else if(st.spin&&!reduce)theta=(theta+0.012)%(2*Math.PI);
+ tickPhotons();
+ if(af&&!af.done)afTick();
+ if(optMoving)optMoving=drawOpt();
+ if(t-lastCam>(scanning?90:70)){lastCam=t;drawCam();}
+ if(t-lastFocus>140&&!(af&&!af.done)){lastFocus=t;drawFocus();}
+ requestAnimationFrame(loop);}
+update();drawCam();fullRecon();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
