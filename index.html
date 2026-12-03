@@ -99,6 +99,8 @@ canvas{display:block;max-width:100%;border-radius:8px;border:1px solid var(--lin
 .ck .ic{font-size:14px;text-align:center}
 .ck .t{font-size:13px}.ck .d{font-size:11.5px;color:var(--muted);grid-column:2/3}
 .ck .val{font-family:var(--f-mono);font-size:12.5px;text-align:right;white-space:nowrap}
+.lang{margin-left:auto;display:flex;gap:4px;align-self:center}
+.lang .chip{font-family:var(--f-body);font-size:12.5px;padding:3px 12px}
 .actmsg{min-height:20px;font-size:12.5px;color:var(--info);margin-top:6px}
 @media (prefers-reduced-motion:reduce){#turret,#det{transition:none}}
 </style>
@@ -106,55 +108,56 @@ canvas{display:block;max-width:100%;border-radius:8px;border:1px solid var(--lin
 <body>
 <header class="top">
 <h1>XTM Bench</h1>
-<p>จำลองการถ่ายภาพรังสีเอกซ์แบบสามมิติ (X-ray tomographic microscopy): รังสีเอกซ์ → ตัวอย่างบนแท่นหมุน → ฉากเรืองแสง → กระจก 45° → เลนส์วัตถุ → กล้อง ลองเปลี่ยนเลนส์ พลังงาน ฉาก และระยะ แล้วกดสแกนเพื่อดูการสร้างภาพตัดขวาง</p>
-<p class="hint" style="width:100%">ภาพจำลองเพื่อการเรียนรู้ ตัวเลขทั้งหมดเป็นค่าประมาณ/สมมติ ไม่ใช่สเปกจริงของเครื่อง</p>
-<p class="hint" style="width:100%"><a href="https://saetiew.github.io/xtm-simulator/" style="color:inherit;text-underline-offset:3px">เปิดบนเว็บ ↗</a> &nbsp; <a href="https://github.com/saetiew/xtm-simulator" style="color:inherit;text-underline-offset:3px">ซอร์สโค้ดบน GitHub ↗</a></p>
+<div class="lang" role="group" aria-label="Language / ภาษา"><button class="chip" data-lang="th">ไทย</button><button class="chip" data-lang="en">EN</button></div>
+<p data-i18n="hdr.desc">จำลองการถ่ายภาพรังสีเอกซ์แบบสามมิติ (X-ray tomographic microscopy): รังสีเอกซ์ → ตัวอย่างบนแท่นหมุน → ฉากเรืองแสง → กระจก 45° → เลนส์วัตถุ → กล้อง ลองเปลี่ยนเลนส์ พลังงาน ฉาก และระยะ แล้วกดสแกนเพื่อดูการสร้างภาพตัดขวาง</p>
+<p class="hint" style="width:100%" data-i18n="hdr.note">ภาพจำลองเพื่อการเรียนรู้ ตัวเลขทั้งหมดเป็นค่าประมาณ/สมมติ ไม่ใช่สเปกจริงของเครื่อง</p>
+<p class="hint" style="width:100%"><a href="https://saetiew.github.io/xtm-simulator/" style="color:inherit;text-underline-offset:3px" data-i18n="lnk.web">เปิดบนเว็บ ↗</a> &nbsp; <a href="https://github.com/saetiew/xtm-simulator" style="color:inherit;text-underline-offset:3px" data-i18n="lnk.src">ซอร์สโค้ดบน GitHub ↗</a></p>
 </header>
 <div class="layout">
 <aside class="controls">
-<div class="grp"><h3>รังสีเอกซ์</h3>
-<div class="ctl"><label>พลังงานโฟตอน <output id="o-E"></output></label><input type="range" id="E" min="8" max="40" step="0.5" value="20"></div>
-<div class="ctl"><label>เวลาเปิดรับแสงต่อภาพ <output id="o-exp"></output></label><input type="range" id="exp" min="0" max="100" step="1" value="50"><span class="hint">ยิ่งนาน สัญญาณรบกวนยิ่งน้อย แต่สแกนนานขึ้น</span></div>
+<div class="grp"><h3 data-i18n="g.xray">รังสีเอกซ์</h3>
+<div class="ctl"><label><span data-i18n="c.E">พลังงานโฟตอน</span> <output id="o-E"></output></label><input type="range" id="E" min="8" max="40" step="0.5" value="20"></div>
+<div class="ctl"><label><span data-i18n="c.exp">เวลาเปิดรับแสงต่อภาพ</span> <output id="o-exp"></output></label><input type="range" id="exp" min="0" max="100" step="1" value="50"><span class="hint" data-i18n="h.exp">ยิ่งนาน สัญญาณรบกวนยิ่งน้อย แต่สแกนนานขึ้น</span></div>
 </div>
-<div class="grp"><h3>ตัวอย่าง</h3>
+<div class="grp"><h3 data-i18n="g.sample">ตัวอย่าง</h3>
 <div class="ctl"><select id="preset">
-<option value="rock">เม็ดหินพรุน (ซิลิกา + เม็ดเหล็ก) Ø1.8 มม.</option>
-<option value="al">แท่งอลูมิเนียม มีรอยร้าว + ฟองอากาศ Ø1.2 มม.</option>
-<option value="seed">เมล็ดพืช (สารอินทรีย์) Ø2.4 มม.</option>
-<option value="dots">จุดทดสอบ 3 จุด (ลึกต่างกัน)</option>
+<option value="rock" data-i18n="opt.rock">เม็ดหินพรุน (ซิลิกา + เม็ดเหล็ก) Ø1.8 มม.</option>
+<option value="al" data-i18n="opt.al">แท่งอลูมิเนียม มีรอยร้าว + ฟองอากาศ Ø1.2 มม.</option>
+<option value="seed" data-i18n="opt.seed">เมล็ดพืช (สารอินทรีย์) Ø2.4 มม.</option>
+<option value="dots" data-i18n="opt.dots">จุดทดสอบ 3 จุด (ลึกต่างกัน)</option>
 </select></div>
-<label class="chk"><input type="checkbox" id="spin" checked><span>หมุนตัวอย่างโชว์ (ไม่ใช่การสแกน)</span></label>
+<label class="chk"><input type="checkbox" id="spin" checked><span data-i18n="c.spin">หมุนตัวอย่างโชว์ (ไม่ใช่การสแกน)</span></label>
 </div>
-<div class="grp"><h3>ระบบตรวจจับภาพ</h3>
-<div class="ctl"><label>เลนส์วัตถุ <output id="o-obj"></output></label><div class="chips" id="objChips"></div></div>
-<div class="ctl"><label>ความหนาฉากเรืองแสง LuAG:Ce <output id="o-t"></output></label><div class="chips" id="scChips"></div></div>
-<div class="ctl"><label>กล้อง</label><select id="cam">
-<option value="s">sCMOS 2048 × 2048 · พิกเซล 6.5 µm</option>
-<option value="c">CCD 4008 × 2672 · พิกเซล 9 µm</option>
+<div class="grp"><h3 data-i18n="g.det">ระบบตรวจจับภาพ</h3>
+<div class="ctl"><label><span data-i18n="c.obj">เลนส์วัตถุ</span> <output id="o-obj"></output></label><div class="chips" id="objChips"></div></div>
+<div class="ctl"><label><span data-i18n="c.t">ความหนาฉากเรืองแสง LuAG:Ce</span> <output id="o-t"></output></label><div class="chips" id="scChips"></div></div>
+<div class="ctl"><label data-i18n="c.cam">กล้อง</label><select id="cam">
+<option value="s" data-i18n="opt.s">sCMOS 2048 × 2048 · พิกเซล 6.5 µm</option>
+<option value="c" data-i18n="opt.c">CCD 4008 × 2672 · พิกเซล 9 µm</option>
 </select></div>
-<div class="ctl"><label>ระยะตัวอย่าง → ฉาก <output id="o-z"></output></label><input type="range" id="z" min="1" max="300" step="1" value="20"><span class="hint">ถอยห่าง = เห็นขอบแบบเฟส (phase contrast)</span></div>
+<div class="ctl"><label><span data-i18n="c.z">ระยะตัวอย่าง → ฉาก</span> <output id="o-z"></output></label><input type="range" id="z" min="1" max="300" step="1" value="20"><span class="hint" data-i18n="h.z">ถอยห่าง = เห็นขอบแบบเฟส (phase contrast)</span></div>
 </div>
-<div class="grp"><h3>การสแกนและสร้างภาพ</h3>
-<div class="ctl"><label>จำนวนภาพ (มุม) ใน 180° <output id="o-n"></output></label><input type="range" id="n" min="30" max="3600" step="30" value="1800"></div>
-<div class="ctl"><label>ค่าชดเชยแกนหมุน (ป้อนเอง) <output id="o-cor"></output></label><input type="range" id="cor" min="-40" max="40" step="1" value="0"><span class="hint">ตำแหน่งแกนหมุนบนภาพเปลี่ยนตามเลนส์ กด "หาแกนหมุนอัตโนมัติ" ในส่วนเปลี่ยนเลนส์ · ภาพตัดในหน้านี้ย่อขนาด จึงขยายผลให้เห็นชัด</span></div>
-<label class="chk"><input type="checkbox" id="filt" checked><span>ใช้ ramp filter (filtered back projection)</span></label>
-<label class="chk"><input type="checkbox" id="ring" checked><span>ลบวงแหวน (ring removal) จากพิกเซลเสีย</span></label>
-<label class="chk"><input type="checkbox" id="flat" checked><span>ปรับแก้ flat field / dark</span></label>
+<div class="grp"><h3 data-i18n="g.scan">การสแกนและสร้างภาพ</h3>
+<div class="ctl"><label><span data-i18n="c.n">จำนวนภาพ (มุม) ใน 180°</span> <output id="o-n"></output></label><input type="range" id="n" min="30" max="3600" step="30" value="1800"></div>
+<div class="ctl"><label><span data-i18n="c.cor">ค่าชดเชยแกนหมุน (ป้อนเอง)</span> <output id="o-cor"></output></label><input type="range" id="cor" min="-40" max="40" step="1" value="0"><span class="hint" data-i18n="h.cor">ตำแหน่งแกนหมุนบนภาพเปลี่ยนตามเลนส์ กด "หาแกนหมุนอัตโนมัติ" ในส่วนเปลี่ยนเลนส์ · ภาพตัดในหน้านี้ย่อขนาด จึงขยายผลให้เห็นชัด</span></div>
+<label class="chk"><input type="checkbox" id="filt" checked><span data-i18n="c.filt">ใช้ ramp filter (filtered back projection)</span></label>
+<label class="chk"><input type="checkbox" id="ring" checked><span data-i18n="c.ring">ลบวงแหวน (ring removal) จากพิกเซลเสีย</span></label>
+<label class="chk"><input type="checkbox" id="flat" checked><span data-i18n="c.flat">ปรับแก้ flat field / dark</span></label>
 <button class="btn pri" id="scanBtn">▶ เริ่มสแกน</button>
 </div>
-<div class="grp"><h3>ภารกิจ</h3>
+<div class="grp"><h3 data-i18n="g.mission">ภารกิจ</h3>
 <div class="mission" id="missions"></div>
-<div class="mbox" id="mbox">เลือกภารกิจเพื่อฝึกปรับเครื่อง</div>
+<div class="mbox" id="mbox"></div>
 </div>
 </aside>
 <main>
 <section class="card">
-<div class="card-h"><h2>แผนผังระบบ</h2><span class="sub">ชุดตรวจจับเลื่อนบนราง · ป้อมเลนส์หมุนเปลี่ยนกำลังขยาย</span></div>
+<div class="card-h"><h2 data-i18n="s1.h">แผนผังระบบ</h2><span class="sub" data-i18n="s1.sub">ชุดตรวจจับเลื่อนบนราง · ป้อมเลนส์หมุนเปลี่ยนกำลังขยาย</span></div>
 <div class="stats" id="stats"></div>
-<svg class="scheme" id="scheme" viewBox="0 0 900 330" role="img" aria-label="แผนผังชุดถ่ายภาพรังสีเอกซ์">
+<svg class="scheme" id="scheme" viewBox="0 0 900 330" role="img" aria-label="แผนผังชุดถ่ายภาพรังสีเอกซ์" data-i18n-aria="aria.scheme">
 <defs><clipPath id="vpc"><rect x="0" y="0" width="900" height="330"/></clipPath></defs>
 <rect x="0" y="205" width="900" height="22" fill="var(--xr-soft)"/>
-<text x="12" y="198" class="lb" fill="var(--xr)" style="fill:var(--xr)">รังสีเอกซ์ →</text>
+<text x="12" y="198" class="lb" fill="var(--xr)" style="fill:var(--xr)" data-i18n="sv.xray">รังสีเอกซ์ →</text>
 <text x="12" y="245" class="mn" id="s-E"></text>
 <g id="photons"></g>
 <g id="stage">
@@ -164,7 +167,7 @@ canvas{display:block;max-width:100%;border-radius:8px;border:1px solid var(--lin
 <circle cx="230" cy="216" r="17" fill="var(--metal2)" stroke="var(--metal)" stroke-width="1.2" id="sBody"/>
 <g id="sDots"></g>
 <path d="M206 290 a24 8 0 1 0 48 0" fill="none" stroke="var(--muted)" stroke-dasharray="3 3"/>
-<text x="230" y="320" text-anchor="middle" class="sm">ตัวอย่างบนแท่นหมุน</text>
+<text x="230" y="320" text-anchor="middle" class="sm" data-i18n="sv.stage">ตัวอย่างบนแท่นหมุน</text>
 </g>
 <g id="det">
 <rect x="-4" y="190" width="8" height="52" rx="1" fill="var(--vis)" id="scint"/>
@@ -175,62 +178,63 @@ canvas{display:block;max-width:100%;border-radius:8px;border:1px solid var(--lin
 <rect x="6" y="52" width="40" height="5" fill="var(--glass-edge)"/>
 <ellipse cx="26" cy="84" rx="20" ry="5" fill="var(--glass)" stroke="var(--glass-edge)"/>
 <g id="turret"></g>
-<g class="sm"><text x="218" y="40" class="sm">กล้อง</text><text x="218" y="88" class="sm">tube lens</text><text x="218" y="138" class="sm">ป้อมเลนส์วัตถุ</text><text x="218" y="154" class="sm" id="s-obj"></text></g>
-<line x1="62" y1="36" x2="212" y2="36" stroke="var(--muted)" stroke-width=".5" stroke-dasharray="2 3"/>
-<line x1="48" y1="84" x2="212" y2="84" stroke="var(--muted)" stroke-width=".5" stroke-dasharray="2 3"/>
-<text x="-8" y="262" text-anchor="end" class="sm">ฉากเรืองแสง</text>
-<text x="44" y="262" class="sm">กระจก 45°</text>
+<g class="sm"><text x="222" y="40" class="sm" data-i18n="sv.cam">กล้อง</text><text x="222" y="88" class="sm">tube lens</text><text x="222" y="138" class="sm" data-i18n="sv.turret">ป้อมเลนส์วัตถุ</text><text x="222" y="154" class="sm" id="s-obj"></text></g>
+<line x1="62" y1="36" x2="216" y2="36" stroke="var(--muted)" stroke-width=".5" stroke-dasharray="2 3"/>
+<line x1="48" y1="84" x2="216" y2="84" stroke="var(--muted)" stroke-width=".5" stroke-dasharray="2 3"/>
+<text x="-8" y="262" text-anchor="end" class="sm" data-i18n="sv.scint">ฉากเรืองแสง</text>
+<text x="44" y="262" class="sm" data-i18n="sv.mirror">กระจก 45°</text>
 </g>
 <g id="dimG">
 <line id="dl" y1="292" y2="292" stroke="var(--muted)" stroke-width="1"/>
 <text id="dt" y="286" text-anchor="middle" class="mn"></text>
 </g>
 <rect x="872" y="196" width="16" height="40" rx="2" fill="var(--metal)"/>
-<text x="880" y="256" text-anchor="middle" class="sm">กั้นลำแสง</text>
+<text x="896" y="256" text-anchor="end" class="sm" data-i18n="sv.stop">กั้นลำแสง</text>
 </svg>
-<div class="legend"><span><i class="sw" style="background:var(--xr)"></i>รังสีเอกซ์</span><span><i class="sw" style="background:var(--vis)"></i>แสงจากฉากเรืองแสง (มุมกรวย ∝ NA)</span><span>ไม่ได้วาดตามสเกลจริง</span></div>
+<div class="legend"><span><i class="sw" style="background:var(--xr)"></i><span data-i18n="lg.xray">รังสีเอกซ์</span></span><span><i class="sw" style="background:var(--vis)"></i><span data-i18n="lg.vis">แสงจากฉากเรืองแสง (มุมกรวย ∝ NA)</span></span><span data-i18n="lg.scale">ไม่ได้วาดตามสเกลจริง</span></div>
 </section>
 
 <section class="card" id="swCard">
-<div class="card-h"><h2>เปลี่ยนเลนส์วัตถุ: ระยะและสิ่งที่ต้องปรับ</h2><span class="sub" id="swSub">ลองกดเปลี่ยนเลนส์ แล้วดูว่าอะไรเพี้ยนบ้าง</span></div>
+<div class="card-h"><h2 data-i18n="s2.h">เปลี่ยนเลนส์วัตถุ: ระยะและสิ่งที่ต้องปรับ</h2><span class="sub" id="swSub"></span></div>
 <div class="chips" id="objChips2" style="margin-bottom:12px"></div>
 <div class="two">
 <div>
-<svg class="scheme" id="optAxis" viewBox="0 0 430 440" role="img" aria-label="ระยะในแนวแสงจากฉากเรืองแสงถึงกล้อง"></svg>
-<div class="legend"><span>แนวแสงคลี่กระจก 45° ออกเป็นเส้นตรง · ระยะ WD และ parfocal ตามสเกล · ระยะหลุดโฟกัสขยายให้เห็น</span></div>
+<svg class="scheme" id="optAxis" viewBox="0 0 430 440" role="img" aria-label="ระยะในแนวแสงจากฉากเรืองแสงถึงกล้อง" data-i18n-aria="aria.opt"></svg>
+<div class="legend"><span data-i18n="lg.opt">แนวแสงคลี่กระจก 45° ออกเป็นเส้นตรง · ระยะ WD และ parfocal ตามสเกล · ระยะหลุดโฟกัสขยายให้เห็น</span></div>
 </div>
 <div>
 <div class="focusgrid">
-<div><canvas id="fcv" width="192" height="192"></canvas><div class="cap"><b>ภาพขยาย 1:1</b> ที่ขอบตัวอย่าง (ใช้ดูตอนโฟกัส)</div></div>
+<div><canvas id="fcv" width="192" height="192"></canvas><div class="cap" data-i18n="cap.fcv"><b>ภาพขยาย 1:1</b> ที่ขอบตัวอย่าง (ใช้ดูตอนโฟกัส)</div></div>
 <div>
 <div class="stats" style="grid-template-columns:1fr 1fr;margin-bottom:4px">
-<div class="stat"><div class="k">หลุดโฟกัส</div><div class="v" id="fDef" style="font-size:17px"></div></div>
-<div class="stat"><div class="k">ความคมของภาพ</div><div class="v" id="fSharp" style="font-size:17px"></div></div>
+<div class="stat"><div class="k" data-i18n="k.def">หลุดโฟกัส</div><div class="v" id="fDef" style="font-size:17px"></div></div>
+<div class="stat"><div class="k" data-i18n="k.sharp">ความคมของภาพ</div><div class="v" id="fSharp" style="font-size:17px"></div></div>
 </div>
 <div class="prog"><i id="fbar"></i></div>
 <canvas id="fcurve" width="320" height="120" style="width:100%;height:auto;margin-top:8px;background:var(--panel2)"></canvas>
-<div class="cap">กราฟความคมตอนออโต้โฟกัส · แกนนอน = ตำแหน่งสเตจโฟกัส · เส้นแดง = ตำแหน่งปัจจุบัน</div>
+<div class="cap" data-i18n="cap.curve">กราฟความคมตอนออโต้โฟกัส · แกนนอน = ตำแหน่งสเตจโฟกัส · เส้นแดง = ตำแหน่งปัจจุบัน</div>
 </div>
 </div>
-<div class="ctl" style="margin-top:10px"><label>ตำแหน่งสเตจโฟกัส (เลื่อนเลนส์เข้า–ออกจากฉาก) <output id="o-f"></output></label><input type="range" id="fpos" min="-3000" max="3000" step="1" value="0"></div>
-<div class="cvbar"><button class="btn" data-nudge="-10">−10 µm</button><button class="btn" data-nudge="-1">−1 µm</button><button class="btn" data-nudge="1">+1 µm</button><button class="btn" data-nudge="10">+10 µm</button><button class="btn pri" id="afBtn">ออโต้โฟกัส</button></div>
-<label class="chk" style="margin-top:8px"><input type="checkbox" id="parf" checked><span>เลนส์ทุกตัว parfocal (ระยะ parfocal เท่ากัน 95 มม.) · ไม่ติ๊ก = เลนส์ต่างรุ่น ระยะต่างกันเป็นมิลลิเมตร</span></label>
-<div class="cvbar" style="margin-top:8px"><button class="btn" id="flatBtn">ถ่าย flat/dark ใหม่</button><button class="btn" id="corBtn">หาแกนหมุนอัตโนมัติ</button><button class="btn" id="expBtn">ปรับเวลาเปิดรับแสง</button><button class="btn" id="nBtn">ตั้งจำนวนมุมตามที่แนะนำ</button><button class="btn" id="scBtn">เปลี่ยนฉากที่แนะนำ</button></div>
+<div class="ctl" style="margin-top:10px"><label><span data-i18n="c.f">ตำแหน่งสเตจโฟกัส (เลื่อนเลนส์เข้า–ออกจากฉาก)</span> <output id="o-f"></output></label><input type="range" id="fpos" min="-3000" max="3000" step="1" value="0"></div>
+<div class="cvbar"><button class="btn" data-nudge="-10">−10 µm</button><button class="btn" data-nudge="-1">−1 µm</button><button class="btn" data-nudge="1">+1 µm</button><button class="btn" data-nudge="10">+10 µm</button><button class="btn pri" id="afBtn" data-i18n="b.af">ออโต้โฟกัส</button></div>
+<label class="chk" style="margin-top:8px"><input type="checkbox" id="parf" checked><span data-i18n="c.parf">เลนส์ทุกตัว parfocal (ระยะ parfocal เท่ากัน 95 มม.) · ไม่ติ๊ก = เลนส์ต่างรุ่น ระยะต่างกันเป็นมิลลิเมตร</span></label>
+<div class="cvbar" style="margin-top:8px"><button class="btn" id="flatBtn" data-i18n="b.flat">ถ่าย flat/dark ใหม่</button><button class="btn" id="corBtn" data-i18n="b.cor">หาแกนหมุนอัตโนมัติ</button><button class="btn" id="expBtn" data-i18n="b.exp">ปรับเวลาเปิดรับแสง</button><button class="btn" id="nBtn" data-i18n="b.n">ตั้งจำนวนมุมตามที่แนะนำ</button><button class="btn" id="scBtn" data-i18n="b.sc">เปลี่ยนฉากที่แนะนำ</button></div>
 <div class="actmsg" id="actMsg"></div>
 </div>
 </div>
-<h3 style="margin:14px 0 4px">สิ่งที่ต้องปรับหลังเปลี่ยนเลนส์ <span id="ckCount" class="mono" style="text-transform:none;letter-spacing:0"></span></h3>
+<h3 style="margin:14px 0 4px"><span data-i18n="h.ck">สิ่งที่ต้องปรับหลังเปลี่ยนเลนส์</span> <span id="ckCount" class="mono" style="text-transform:none;letter-spacing:0"></span></h3>
 <div id="checklist"></div>
-<h3 style="margin:14px 0 6px">เปรียบเทียบเลนส์ (ค่าตัวอย่างแบบเลนส์ระยะทำงานยาว · สมมติ ไม่ใช่เลนส์จริงของบีมไลน์)</h3>
+<h3 style="margin:14px 0 6px" data-i18n="h.cmp">เปรียบเทียบเลนส์</h3>
+<p class="hint" style="margin:0 0 6px" data-i18n="h.cmpnote">2× (OB6110) และ 5× (OB6120) ใช้ NA ตามป้ายเลนส์จริง (LWD objective มีแก้วตะกั่วในตัว) · WD และระยะ parfocal ยังเป็นค่าสมมติตามเลนส์ระยะทำงานยาวแบบเดียวกัน ต้องยืนยันจากเอกสารผู้ผลิต · 1×, 4×, 10×, 20×, 40× เป็นเลนส์สมมติ</p>
 <div style="overflow-x:auto"><table class="otab" id="otab"></table></div>
 </section>
 
 <section class="card">
-<div class="card-h"><h2>ภาพที่กล้องเห็นและตัวเลขออกแบบ</h2><span class="sub" id="camSub"></span></div>
+<div class="card-h"><h2 data-i18n="s3.h">ภาพที่กล้องเห็นและตัวเลขออกแบบ</h2><span class="sub" id="camSub"></span></div>
 <div class="two">
 <div>
 <div class="cvwrap"><canvas id="cv" width="300" height="300"></canvas></div>
-<div class="cvbar"><span>มุมมอง:</span><span class="chips" id="viewChips"></span></div>
+<div class="cvbar"><span data-i18n="c.view">มุมมอง:</span><span class="chips" id="viewChips"></span></div>
 <div class="cap" id="cvCap"></div>
 </div>
 <div class="rows" id="rows"></div>
@@ -238,19 +242,19 @@ canvas{display:block;max-width:100%;border-radius:8px;border:1px solid var(--lin
 </section>
 
 <section class="card">
-<div class="card-h"><h2>สแกนและสร้างภาพตัดขวาง</h2><span class="sub" id="scanSub">กด "เริ่มสแกน" ที่แผงซ้าย</span></div>
+<div class="card-h"><h2 data-i18n="s4.h">สแกนและสร้างภาพตัดขวาง</h2><span class="sub" id="scanSub"></span></div>
 <div class="three">
-<div><canvas id="sino" width="256" height="256" style="width:100%"></canvas><div class="cap"><b>ซิโนแกรม</b> · แถวพิกเซลเดียวกันจากทุกมุม (บน → ล่าง = 0° → 180°)</div></div>
-<div><canvas id="rec" width="256" height="256" style="width:100%"></canvas><div class="cap"><b>ภาพตัดขวาง</b> · ค่าการดูดกลืน μ (ดำ = ต่ำ, ขาว = สูง)</div><div class="colorbar"></div></div>
-<div><canvas id="truth" width="256" height="256" style="width:100%"></canvas><div class="cap"><b>ภาพตัดจริง (เฉลย)</b> · ไว้เทียบว่าสร้างกลับได้ดีแค่ไหน</div></div>
+<div><canvas id="sino" width="256" height="256" style="width:100%"></canvas><div class="cap" data-i18n="cap.sino"><b>ซิโนแกรม</b> · แถวพิกเซลเดียวกันจากทุกมุม (บน → ล่าง = 0° → 180°)</div></div>
+<div><canvas id="rec" width="256" height="256" style="width:100%"></canvas><div class="cap" data-i18n="cap.rec"><b>ภาพตัดขวาง</b> · ค่าการดูดกลืน μ (ดำ = ต่ำ, ขาว = สูง)</div><div class="colorbar"></div></div>
+<div><canvas id="truth" width="256" height="256" style="width:100%"></canvas><div class="cap" data-i18n="cap.truth"><b>ภาพตัดจริง (เฉลย)</b> · ไว้เทียบว่าสร้างกลับได้ดีแค่ไหน</div></div>
 </div>
-<div class="ctl" style="margin-top:12px"><label>ความสูงของชั้นที่ตัด (เส้นส้มบนภาพกล้อง) <output id="o-h"></output></label><input type="range" id="h" min="-100" max="100" step="1" value="0"></div>
+<div class="ctl" style="margin-top:12px"><label><span data-i18n="c.h">ความสูงของชั้นที่ตัด (เส้นส้มบนภาพกล้อง)</span> <output id="o-h"></output></label><input type="range" id="h" min="-100" max="100" step="1" value="0"></div>
 <div class="prog"><i id="pbar"></i></div>
 <div class="cap" id="scanInfo"></div>
 </section>
 
 <section class="card">
-<div class="card-h"><h2>คำแนะนำจากการตั้งค่าปัจจุบัน</h2><span class="sub">อัปเดตทุกครั้งที่ปรับค่า</span></div>
+<div class="card-h"><h2 data-i18n="s5.h">คำแนะนำจากการตั้งค่าปัจจุบัน</h2><span class="sub" data-i18n="s5.sub">อัปเดตทุกครั้งที่ปรับค่า</span></div>
 <ul class="tips" id="tips"></ul>
 </section>
 </main>
@@ -259,10 +263,50 @@ canvas{display:block;max-width:100%;border-radius:8px;border:1px solid var(--lin
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
+// ---------- ภาษา / language ----------
+let lang=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='th'||q==='en')return q;const s=localStorage.getItem('xtm-lang');if(s==='th'||s==='en')return s;}catch(e){}
+ return (navigator.language||'').toLowerCase().startsWith('th')?'th':'en';})();
+const L=(th,en)=>lang==='en'?en:th;
+const MM=()=>L('มม.','mm');
+const EN={
+ 'hdr.desc':'Interactive simulator of X-ray tomographic microscopy: X-rays → sample on a rotation stage → scintillator → 45° mirror → objective → camera. Change the objective, energy, scintillator and distance, then press Start scan to watch the cross-section being reconstructed.',
+ 'hdr.note':'For learning only. All numbers are estimates or assumed values, not the specification of a real instrument.',
+ 'lnk.web':'Open on the web ↗','lnk.src':'Source code on GitHub ↗',
+ 'g.xray':'X-rays','c.E':'Photon energy','c.exp':'Exposure per image','h.exp':'Longer exposure = less noise, but a slower scan',
+ 'g.sample':'Sample','opt.rock':'Porous rock grain (silica + iron grains) Ø1.8 mm','opt.al':'Aluminium rod with a crack + pores Ø1.2 mm','opt.seed':'Plant seed (organic) Ø2.4 mm','opt.dots':'3 test dots (different depths)','c.spin':'Rotate the sample for display (not a scan)',
+ 'g.det':'Detector','c.obj':'Objective','c.t':'LuAG:Ce scintillator thickness','c.cam':'Camera','opt.s':'sCMOS 2048 × 2048 · 6.5 µm pixels','opt.c':'CCD 4008 × 2672 · 9 µm pixels','c.z':'Sample → scintillator distance','h.z':'Move back = phase-contrast edges',
+ 'g.scan':'Scan and reconstruction','c.n':'Number of images (angles) over 180°','c.cor':'Rotation-axis offset (manual)','h.cor':'The axis position on the image changes with the objective. Press "Find rotation axis" in the objective-change section. Slices on this page are downsampled, so the effect is exaggerated.',
+ 'c.filt':'Use ramp filter (filtered back projection)','c.ring':'Ring removal (bad pixels)','c.flat':'Flat-field / dark correction','g.mission':'Missions',
+ 's1.h':'System layout','s1.sub':'Detector slides on a rail · objective turret changes magnification','aria.scheme':'Layout of the X-ray imaging setup',
+ 'sv.xray':'X-rays →','sv.stage':'Sample on rotation stage','sv.cam':'Camera','sv.turret':'Objective turret','sv.scint':'Scintillator','sv.mirror':'45° mirror','sv.stop':'Beam stop',
+ 'lg.xray':'X-rays','lg.vis':'Light from the scintillator (cone angle ∝ NA)','lg.scale':'Not to scale',
+ 's2.h':'Changing the objective: distances and what to readjust','aria.opt':'Distances along the optical path from scintillator to camera',
+ 'lg.opt':'Optical path with the 45° mirror unfolded into a straight line · WD and parfocal distances to scale · defocus exaggerated',
+ 'cap.fcv':'<b>1:1 zoom</b> at the sample edge (for focusing)','k.def':'Defocus','k.sharp':'Sharpness',
+ 'cap.curve':'Sharpness during autofocus · horizontal = focus-stage position · red line = current position',
+ 'c.f':'Focus-stage position (moves the objective toward/away from the scintillator)','b.af':'Autofocus',
+ 'c.parf':'All objectives parfocal (same 95 mm parfocal distance) · unchecked = different models, distances differ by millimetres',
+ 'b.flat':'Take new flat/dark','b.cor':'Find rotation axis','b.exp':'Adjust exposure','b.n':'Set recommended angles','b.sc':'Use recommended scintillator',
+ 'h.ck':'After changing the objective, readjust','h.cmp':'Objective comparison',
+ 'h.cmpnote':'2× (OB6110) and 5× (OB6120) use the NA printed on the real lenses (LWD objectives with built-in lead glass). Their WD and parfocal distance are still assumed values for this lens type and need confirming from the maker. 1×, 4×, 10×, 20× and 40× are hypothetical lenses.',
+ 's3.h':'What the camera sees, and design numbers','c.view':'View:',
+ 's4.h':'Scan and reconstruct a cross-section',
+ 'cap.sino':'<b>Sinogram</b> · the same pixel row from every angle (top → bottom = 0° → 180°)',
+ 'cap.rec':'<b>Cross-section</b> · attenuation μ (black = low, white = high)',
+ 'cap.truth':'<b>True slice (answer)</b> · to check how well it was reconstructed',
+ 'c.h':'Slice height (orange line on the camera image)',
+ 's5.h':'Advice for the current settings','s5.sub':'Updates whenever you change a setting'};
+const TH={},THA={};
+function applyStatic(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(!(k in TH))TH[k]=e.innerHTML;const v=lang==='en'?(EN[k]??TH[k]):TH[k];if(e instanceof SVGElement)e.textContent=v;else e.innerHTML=v;});
+ document.querySelectorAll('[data-i18n-aria]').forEach(e=>{const k=e.dataset.i18nAria;if(!(k in THA))THA[k]=e.getAttribute('aria-label');e.setAttribute('aria-label',lang==='en'?(EN[k]??THA[k]):THA[k]);});
+ document.querySelectorAll('.lang .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));}
+applyStatic();
 // M: NA, WD ระยะทำงาน (มม.), pf ผลต่าง parfocal ถ้าเลนส์ต่างรุ่น (มม.), cen แกนแสงเยื้อง (µm), perr ความคลาดโฟกัสเล็กน้อย (µm) — ค่าสมมติ
-const OBJ={1:{NA:0.03,WD:60,pf:2.1,cen:20,perr:60},2:{NA:0.055,WD:34,pf:1.2,cen:12,perr:40},5:{NA:0.14,WD:34,pf:0,cen:0,perr:-25},10:{NA:0.28,WD:33.5,pf:-0.6,cen:-6,perr:15},20:{NA:0.40,WD:20,pf:0.35,cen:4,perr:8}};
+const OBJ={1:{NA:0.03,WD:60,pf:2.1,cen:20,perr:60},2:{NA:0.055,WD:34,pf:1.2,cen:12,perr:40,model:'OB6110'},4:{NA:0.10,WD:34,pf:0.8,cen:9,perr:30},5:{NA:0.14,WD:34,pf:0,cen:0,perr:-25,model:'OB6120'},10:{NA:0.28,WD:33.5,pf:-0.6,cen:-6,perr:15},20:{NA:0.40,WD:20,pf:0.35,cen:4,perr:8},40:{NA:0.55,WD:13,pf:-0.2,cen:-3,perr:4}};
 const FTL=200,PARF=95,AXIS_UM=3;
-const SCINT=[5,10,20,50,100];
+const SCINT=[2,5,10,20,50,100];
 const CAMS={s:{nx:2048,ny:2048,p:6.5,fw:30000,name:'sCMOS'},c:{nx:4008,ny:2672,p:9,fw:40000,name:'CCD'}};
 const MAT={air:{rho:0,a:0,b:0},org:{rho:1.1,a:0.06,b:0.02},si:{rho:2.2,a:0.95,b:0.035},al:{rho:2.7,a:0.85,b:0.035},fe:{rho:7.9,a:20,b:0.1},pin:{rho:1.2,a:0.07,b:0.02}};
 const mu=(m,E)=>MAT[m].a*Math.pow(20/E,3)+MAT[m].b;           // 1/mm
@@ -272,7 +316,7 @@ function bestFocus(M,t){const o=OBJ[M];return (st.parfocal?0:o.pf*1000)+o.perr+0
 function axisPx(){return Math.round((AXIS_UM-OBJ[st.obj].cen)/(CAMS[st.cam].p/st.obj));}
 function corEff(){return axisPx()-st.corFix;}
 function flatOK(){return st.flat&&st.flatM===st.obj&&st.flatT===st.t;}
-st.fstage=bestFocus(5,20);st.corFix=axisPx();
+st.fstage=bestFocus(5,20);st.corFix=axisPx();$('cor').value=st.corFix;
 let theta=0, scanning=false, scanK=0, mission=null;
 
 // ---------- samples (µm) ----------
@@ -358,10 +402,10 @@ function drawCam(){
  const m=model(),W=cv.width,H=Math.round(W*m.cam.ny/m.cam.nx);if(cv.height!==H)cv.height=H;
  const pr=project2D(W,H,m.fovw,m.fovh,theta,m.E,0);
  const du=pr.du, sig=Math.max(0.7,Math.min(4,Math.max(m.w,m.res)/du));
- const P=pr.P,L=new Float32Array(W*H);
- for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const n=j*W+i;L[n]=(P[n-1]+P[n+1]+P[n-W]+P[n+W]-4*P[n])/(du*du);}
+ const P=pr.P,Lap=new Float32Array(W*H);
+ for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const n=j*W+i;Lap[n]=(P[n-1]+P[n+1]+P[n-W]+P[n+W]-4*P[n])/(du*du);}
  const zum=m.z*1000;let Iarr=new Float32Array(W*H);
- for(let n=0;n<W*H;n++){const T=Math.exp(-pr.A[n]);Iarr[n]=Math.max(0,T*(1+Math.max(-0.9,Math.min(1.5,zum*L[n]*(1/(1+sig*sig*0.35))))));}
+ for(let n=0;n<W*H;n++){const T=Math.exp(-pr.A[n]);Iarr[n]=Math.max(0,T*(1+Math.max(-0.9,Math.min(1.5,zum*Lap[n]*(1/(1+sig*sig*0.35))))));}
  Iarr=blur2D(Iarr,W,H,m.sDef/du);
  const fl=flatImg(st.obj,st.t,W,H), flo=flatImg(st.flatM,st.flatT,W,H);
  const img=cx.createImageData(W,H);const d=img.data;
@@ -380,15 +424,16 @@ function drawCam(){
  const hy=H/2-(st.h/100)*(H/2)*0.98;cx.strokeStyle='#f0a04b';cx.lineWidth=1.2;cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(0,hy);cx.lineTo(W,hy);cx.stroke();cx.setLineDash([]);
  // scale bar
  const barUm=niceBar(m.fovw*1000*0.25),bpx=barUm/du;cx.fillStyle='#fff';cx.fillRect(10,H-14,bpx,3);cx.font='11px IBM Plex Mono, monospace';cx.fillText(fmtLen(barUm),10,H-20);
- $('cvCap').innerHTML=({raw:'<b>ภาพดิบ</b> · ลำแสงไม่สม่ำเสมอ มีริ้วและจุดฝุ่นบนฉาก',flatf:'<b>Flat field</b> · ถ่ายตอนเลื่อนตัวอย่างออก ใช้หารแก้ภาพดิบ',corr:'<b>หลังปรับแก้</b> · สัดส่วนรังสีที่ทะลุผ่าน (I/I₀)',ln:'<b>−ln(I/I₀)</b> · ผลรวม μ ตลอดแนวรังสี (สิ่งที่นำไปสร้างภาพ 3 มิติ)'})[st.view]+` · มุม ${Math.round(theta*180/Math.PI)%360}°`;
+ $('cvCap').innerHTML=(lang==='en'?{raw:'<b>Raw image</b> · uneven beam with stripes and dust spots on the scintillator',flatf:'<b>Flat field</b> · taken with the sample moved out; the raw image is divided by it',corr:'<b>Corrected</b> · transmitted fraction (I/I₀)',ln:'<b>−ln(I/I₀)</b> · sum of μ along each ray (the input to 3D reconstruction)'}
+  :{raw:'<b>ภาพดิบ</b> · ลำแสงไม่สม่ำเสมอ มีริ้วและจุดฝุ่นบนฉาก',flatf:'<b>Flat field</b> · ถ่ายตอนเลื่อนตัวอย่างออก ใช้หารแก้ภาพดิบ',corr:'<b>หลังปรับแก้</b> · สัดส่วนรังสีที่ทะลุผ่าน (I/I₀)',ln:'<b>−ln(I/I₀)</b> · ผลรวม μ ตลอดแนวรังสี (สิ่งที่นำไปสร้างภาพ 3 มิติ)'})[st.view]+L(' · มุม ',' · angle ')+`${Math.round(theta*180/Math.PI)%360}°`;
 }
 function niceBar(x){const p=Math.pow(10,Math.floor(Math.log10(x)));for(const k of[5,2,1])if(k*p<=x)return k*p;return p;}
-function fmtLen(um){return um>=1000?(um/1000).toFixed(um%1000?1:0)+' มม.':Math.round(um)+' µm';}
+function fmtLen(um){return um>=1000?(um/1000).toFixed(um%1000?1:0)+' '+MM():Math.round(um)+' µm';}
 
 // ---------- schematic ----------
 const SV='http://www.w3.org/2000/svg';
 function el(tag,attrs,parent){const e=document.createElementNS(SV,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
-const objs=[1,2,5,10,20];const TS=40;
+const objs=Object.keys(OBJ).map(Number).sort((a,b)=>a-b);const TS=28;
 (function buildTurret(){const g=$('turret');el('rect',{x:4,y:104,width:(objs.length-1)*TS+44,height:9,rx:3,fill:'var(--metal)',opacity:.55},g);
  objs.forEach((o,i)=>{const x=i*TS;const gg=el('g',{transform:`translate(${x},0)`},g);
  const h=24+i*7;el('rect',{x:14,y:113,width:24,height:h,rx:3,fill:'var(--metal2)',stroke:'var(--metal)'},gg);
@@ -403,7 +448,7 @@ function drawScheme(){
  $('cone2').setAttribute('points',`${26-half*0.6},113 ${26+half*0.6},113 44,84 8,84`);
  $('s-obj').textContent=m.M+'× · NA '+m.NA;
  $('scint').setAttribute('opacity',(0.35+0.65*m.eff).toFixed(2));
- $('dl').setAttribute('x1',248);$('dl').setAttribute('x2',x-6);$('dt').setAttribute('x',(248+x)/2);$('dt').textContent='z = '+m.z+' มม.';
+ $('dl').setAttribute('x1',248);$('dl').setAttribute('x2',x-6);$('dt').setAttribute('x',(248+x)/2);$('dt').textContent='z = '+m.z+' '+MM();
  $('s-E').textContent=m.E+' keV · λ = '+(m.lam*1000).toFixed(1)+' pm';
 }
 // photons
@@ -426,42 +471,43 @@ function tickPhotons(){const m=model(),x=detX(m.z),g=$('photons');
 // ---------- rows / stats / tips ----------
 function badge(k,txt){return `<span class="badge b-${k}">${txt}</span>`;}
 function fmt(x,d=2){return (Math.abs(x)>=100?x.toFixed(0):x.toFixed(d));}
-function fmtTime(s){if(s<60)return s.toFixed(0)+' วิ';const m=Math.floor(s/60);if(m<60)return m+' นาที '+Math.round(s-m*60)+' วิ';return Math.floor(m/60)+' ชม. '+(m%60)+' นาที';}
+function fmtTime(s){const sec=L(' วิ',' s'),mn=L(' นาที',' min'),hr=L(' ชม.',' h');if(s<60)return s.toFixed(0)+sec;const m=Math.floor(s/60);if(m<60)return m+mn+' '+Math.round(s-m*60)+sec;return Math.floor(m/60)+hr+' '+(m%60)+mn;}
 function update(){
- const m=model();
+ const m=model(),mm=MM();
  $('o-E').textContent=m.E.toFixed(1)+' keV';$('o-exp').textContent=m.ex+' ms';$('o-obj').textContent=m.M+'× · NA '+m.NA;$('o-t').textContent=m.t+' µm';
- $('o-z').textContent=m.z+' มม.';$('o-n').textContent=st.n+' ภาพ';$('o-cor').textContent=(st.corFix>0?'+':'')+st.corFix+' พิกเซล';
- $('o-h').textContent=(st.h/100*m.fovh/2).toFixed(2)+' มม.';
- $('camSub').textContent=`${m.cam.name} ${m.cam.nx}×${m.cam.ny} · พื้นที่ภาพ ${m.fovw.toFixed(2)} × ${m.fovh.toFixed(2)} มม.`;
- $('stats').innerHTML=[['กำลังขยาย',m.M+'×'],['พิกเซลจริง',fmt(m.pix)+' µm'],['พื้นที่ภาพ',m.fovw.toFixed(2)+' มม.'],['ความละเอียด',fmt(m.res,1)+' µm'],['รังสีทะลุกลาง',(m.Tc*100).toFixed(0)+'%'],['เวลาสแกน',fmtTime(m.scanS)]].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
- const R=[];
- R.push(['ขนาดพิกเซลจริง',`พิกเซลกล้อง ${m.cam.p} µm ÷ กำลังขยาย ${m.M}×`,fmt(m.pix)+' µm',badge('info','ข้อมูล')]);
- R.push(['ตัวอย่างอยู่ในภาพหรือไม่',`ตัวอย่าง Ø${(S.D/1000).toFixed(1)} มม. · พื้นที่ภาพกว้าง ${m.fovw.toFixed(2)} มม.`,m.fit?'พอดี':'ล้นภาพ',m.fit?badge('ok','ดี'):badge('warn','local tomo')]);
+ $('o-z').textContent=m.z+' '+mm;$('o-n').textContent=st.n+L(' ภาพ',' images');$('o-cor').textContent=(st.corFix>0?'+':'')+st.corFix+L(' พิกเซล',' px');
+ $('o-h').textContent=(st.h/100*m.fovh/2).toFixed(2)+' '+mm;
+ $('camSub').textContent=`${m.cam.name} ${m.cam.nx}×${m.cam.ny} · ${L('พื้นที่ภาพ','field of view')} ${m.fovw.toFixed(2)} × ${m.fovh.toFixed(2)} ${mm}`;
+ $('stats').innerHTML=[[L('กำลังขยาย','Magnification'),m.M+'×'],[L('พิกเซลจริง','Effective pixel'),fmt(m.pix)+' µm'],[L('พื้นที่ภาพ','Field of view'),m.fovw.toFixed(2)+' '+mm],[L('ความละเอียด','Resolution'),fmt(m.res,1)+' µm'],[L('รังสีทะลุกลาง','Centre transmission'),(m.Tc*100).toFixed(0)+'%'],[L('เวลาสแกน','Scan time'),fmtTime(m.scanS)]].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+ const R=[],info=badge('info',L('ข้อมูล','info')),good=badge('ok',L('ดี','good'));
+ const Dmm=(S.D/1000).toFixed(1),fov=m.fovw.toFixed(2);
+ R.push([L('ขนาดพิกเซลจริง','Effective pixel size'),L(`พิกเซลกล้อง ${m.cam.p} µm ÷ กำลังขยาย ${m.M}×`,`camera pixel ${m.cam.p} µm ÷ magnification ${m.M}×`),fmt(m.pix)+' µm',info]);
+ R.push([L('ตัวอย่างอยู่ในภาพหรือไม่','Does the sample fit in view?'),L(`ตัวอย่าง Ø${Dmm} มม. · พื้นที่ภาพกว้าง ${fov} มม.`,`sample Ø${Dmm} mm · field of view ${fov} mm wide`),m.fit?L('พอดี','fits'):L('ล้นภาพ','overflows'),m.fit?good:badge('warn','local tomo')]);
  const rk=m.Rk>2*m.pix*1.5;
- R.push(['ความเบลอจากฉากเรืองแสง',`สูตร Koch: √((0.18/NA)² + (0.075·t·NA)²)`,fmt(m.Rk,2)+' µm',rk?badge('warn','ฉากหนาไป'):badge('ok','ดี')]);
- R.push(['ความลึกโฟกัสของเลนส์ (DOF)',`ควร ≥ ความหนาฉาก ${m.t} µm`,fmt(m.dof,1)+' µm',m.t<=m.dof?badge('ok','ดี'):badge('warn','ฉากหนากว่า DOF')]);
- R.push(['ความละเอียดรวมโดยประมาณ',`√(ความเบลอฉาก² + (2 × พิกเซล)²)`,fmt(m.res,2)+' µm',badge('info','ข้อมูล')]);
- const tc=m.Tc;R.push(['รังสีทะลุกลางตัวอย่าง',`exp(−μ·D) ที่ ${m.E} keV · ควรอยู่ราว 10–60%`,(tc*100).toFixed(tc<0.01?2:0)+'%',tc<0.03?badge('bad','ทึบเกิน'):tc<0.1?badge('warn','ต่ำ'):tc>0.85?badge('warn','คอนทราสต์ต่ำ'):badge('ok','ดี')]);
- R.push(['ฉากเรืองแสงดูดกลืนรังสีได้',`LuAG:Ce หนา ${m.t} µm`,(m.eff*100).toFixed(0)+'%',m.eff<0.1?badge('warn','น้อย'):badge('ok','พอ')]);
- R.push(['สัญญาณต่อพิกเซล (ลำแสงเปล่า)',`full well ${m.cam.fw.toLocaleString()} e⁻ · SNR ≈ √N = ${Math.sqrt(Math.min(m.counts,m.cam.fw)).toFixed(0)}`,Math.round(m.counts).toLocaleString()+' e⁻',m.sat?badge('bad','อิ่มตัว'):m.counts<500?badge('warn','น้อย/นอยส์สูง'):badge('ok','ดี')]);
- R.push(['ความกว้างริ้วเฟส √(λz)',`เห็นขอบเฟสเมื่อ ≳ ขนาดพิกเซล`,fmt(m.w,2)+' µm',m.w>=0.7*m.pix?(m.w>8*m.res?badge('warn','ฟุ้งมาก'):badge('ok','เห็นขอบ')):badge('info','แทบไม่มี')]);
- R.push(['ความเบลอจากขนาดแหล่งกำเนิด',`สมมติ source 200 µm ห่าง 30 ม. · 200·z/L`,fmt(m.blurSrc,2)+' µm',m.blurSrc>m.pix?badge('warn','เกินพิกเซล'):badge('ok','ละเลยได้')]);
- R.push(['จำนวนมุมที่ควรใช้',`≈ (π/2) × ความกว้างตัวอย่างเป็นพิกเซล (${Math.round(m.Dpx)} px)`,m.nNeed.toLocaleString()+' ภาพ',st.n>=m.nNeed*0.8?badge('ok','พอ'):st.n>=m.nNeed*0.3?badge('warn','น้อย'):badge('bad','น้อยมาก')]);
- R.push(['เวลาสแกน / ขนาดข้อมูล',`${st.n} ภาพ × (${m.ex} + 15 ms) + flat/dark`,fmtTime(m.scanS)+' · '+m.GB.toFixed(1)+' GB',badge('info','ข้อมูล')]);
+ R.push([L('ความเบลอจากฉากเรืองแสง','Scintillator blur'),L('สูตร Koch: √((0.18/NA)² + (0.075·t·NA)²)','Koch formula: √((0.18/NA)² + (0.075·t·NA)²)'),fmt(m.Rk,2)+' µm',rk?badge('warn',L('ฉากหนาไป','too thick')):good]);
+ R.push([L('ความลึกโฟกัสของเลนส์ (DOF)','Depth of field (DOF)'),L(`ควร ≥ ความหนาฉาก ${m.t} µm`,`should be ≥ scintillator thickness ${m.t} µm`),fmt(m.dof,1)+' µm',m.t<=m.dof?good:badge('warn',L('ฉากหนากว่า DOF','thicker than DOF'))]);
+ R.push([L('ความละเอียดรวมโดยประมาณ','Estimated overall resolution'),L('√(ความเบลอฉาก² + (2 × พิกเซล)²)','√(scintillator blur² + (2 × pixel)²)'),fmt(m.res,2)+' µm',info]);
+ const tc=m.Tc;R.push([L('รังสีทะลุกลางตัวอย่าง','Transmission through sample centre'),L(`exp(−μ·D) ที่ ${m.E} keV · ควรอยู่ราว 10–60%`,`exp(−μ·D) at ${m.E} keV · aim for about 10–60%`),(tc*100).toFixed(tc<0.01?2:0)+'%',tc<0.03?badge('bad',L('ทึบเกิน','too opaque')):tc<0.1?badge('warn',L('ต่ำ','low')):tc>0.85?badge('warn',L('คอนทราสต์ต่ำ','low contrast')):good]);
+ R.push([L('ฉากเรืองแสงดูดกลืนรังสีได้','Scintillator absorption'),L(`LuAG:Ce หนา ${m.t} µm`,`LuAG:Ce, ${m.t} µm thick`),(m.eff*100).toFixed(0)+'%',m.eff<0.1?badge('warn',L('น้อย','low')):badge('ok',L('พอ','enough'))]);
+ R.push([L('สัญญาณต่อพิกเซล (ลำแสงเปล่า)','Signal per pixel (open beam)'),`full well ${m.cam.fw.toLocaleString()} e⁻ · SNR ≈ √N = ${Math.sqrt(Math.min(m.counts,m.cam.fw)).toFixed(0)}`,Math.round(m.counts).toLocaleString()+' e⁻',m.sat?badge('bad',L('อิ่มตัว','saturated')):m.counts<500?badge('warn',L('น้อย/นอยส์สูง','low / noisy')):good]);
+ R.push([L('ความกว้างริ้วเฟส √(λz)','Phase fringe width √(λz)'),L('เห็นขอบเฟสเมื่อ ≳ ขนาดพิกเซล','edges show when ≳ pixel size'),fmt(m.w,2)+' µm',m.w>=0.7*m.pix?(m.w>8*m.res?badge('warn',L('ฟุ้งมาก','very blurred')):badge('ok',L('เห็นขอบ','edges visible'))):badge('info',L('แทบไม่มี','negligible'))]);
+ R.push([L('ความเบลอจากขนาดแหล่งกำเนิด','Source-size blur'),L('สมมติ source 200 µm ห่าง 30 ม. · 200·z/L','assumed 200 µm source at 30 m · 200·z/L'),fmt(m.blurSrc,2)+' µm',m.blurSrc>m.pix?badge('warn',L('เกินพิกเซล','exceeds pixel')):badge('ok',L('ละเลยได้','negligible'))]);
+ R.push([L('จำนวนมุมที่ควรใช้','Recommended number of angles'),L(`≈ (π/2) × ความกว้างตัวอย่างเป็นพิกเซล (${Math.round(m.Dpx)} px)`,`≈ (π/2) × sample width in pixels (${Math.round(m.Dpx)} px)`),m.nNeed.toLocaleString()+L(' ภาพ',' images'),st.n>=m.nNeed*0.8?badge('ok',L('พอ','enough')):st.n>=m.nNeed*0.3?badge('warn',L('น้อย','few')):badge('bad',L('น้อยมาก','too few'))]);
+ R.push([L('เวลาสแกน / ขนาดข้อมูล','Scan time / data size'),L(`${st.n} ภาพ × (${m.ex} + 15 ms) + flat/dark`,`${st.n} images × (${m.ex} + 15 ms) + flat/dark`),fmtTime(m.scanS)+' · '+m.GB.toFixed(1)+' GB',info]);
  $('rows').innerHTML=R.map(r=>`<div class="row"><div><div class="t">${r[0]}</div><div class="d">${r[1]}</div></div><div class="val">${r[2]}</div><div>${r[3]}</div></div>`).join('');
  // tips
  const T=[];
- if(tc<0.03)T.push(['bad',`ตัวอย่างดูดกลืนรังสีเกือบหมด (ทะลุ ${(tc*100).toFixed(2)}%) เพิ่มพลังงานเป็นราว ${suggestE()} keV`]);
- else if(tc>0.85)T.push(['warn','รังสีทะลุเกือบหมด ภาพจะจาง ลองลดพลังงาน หรือถอยฉากห่างเพื่อใช้ phase contrast']);
- else T.push(['ok','พลังงานเหมาะกับขนาดและวัสดุของตัวอย่าง']);
- if(!m.fit)T.push(['warn',`ตัวอย่างใหญ่กว่าพื้นที่ภาพ → เป็น local tomography ภาพตัดจะมีขอบสว่างเพี้ยน ใช้เลนส์ที่กำลังขยายต่ำลง หรือยอมรับแล้วดูเฉพาะกลางภาพ`]);
- if(m.Rk>2*m.pix*1.5)T.push(['warn',`ฉาก ${m.t} µm หนาเกินไปสำหรับเลนส์ ${m.M}× (ภาพเบลอ ${fmt(m.Rk,1)} µm) ใช้ฉากที่บางลง`]);
- if(m.sat)T.push(['bad','กล้องอิ่มตัว ลดเวลาเปิดรับแสง']);else if(m.counts<500)T.push(['warn','สัญญาณน้อย ภาพมีนอยส์มาก เพิ่มเวลาเปิดรับแสง หรือใช้ฉากที่หนาขึ้น (แลกกับความคม)']);
- if(st.n<m.nNeed*0.3)T.push(['warn',`จำนวนมุมน้อยมากเทียบกับที่ควรใช้ (${m.nNeed}) ภาพตัดจะมีริ้วรัศมี`]);
- if(corEff()!==0)T.push(['warn','แกนหมุนเยื้องจากกลาง: ขอบวัตถุในภาพตัดจะซ้อนเป็นวง/เป็นรูปเสี้ยว ต้องหาจุดศูนย์กลางการหมุนให้ตรงก่อนสร้างภาพ']);
- if(!st.ring)T.push(['info','ปิดการลบวงแหวน: พิกเซลที่ตอบสนองไม่เท่าคนอื่นจะกลายเป็นวงแหวนในภาพตัด']);
- if(!st.filt)T.push(['info','ปิดฟิลเตอร์: ภาพตัดจะเบลอฟุ้ง เพราะ back projection เฉย ๆ ทำให้ทุกจุดมีรัศมีฟุ้ง']);
- if(st.preset==='seed'&&m.w<0.7*m.pix)T.push(['info','ตัวอย่างอินทรีย์ดูดกลืนรังสีน้อย ลองถอยฉากห่าง (เพิ่ม z) เพื่อให้เห็นขอบด้วย phase contrast']);
+ if(tc<0.03)T.push(['bad',L(`ตัวอย่างดูดกลืนรังสีเกือบหมด (ทะลุ ${(tc*100).toFixed(2)}%) เพิ่มพลังงานเป็นราว ${suggestE()} keV`,`The sample absorbs almost all X-rays (transmission ${(tc*100).toFixed(2)}%). Raise the energy to about ${suggestE()} keV`)]);
+ else if(tc>0.85)T.push(['warn',L('รังสีทะลุเกือบหมด ภาพจะจาง ลองลดพลังงาน หรือถอยฉากห่างเพื่อใช้ phase contrast','Almost all X-rays pass through, so the image will be faint. Lower the energy, or move the scintillator back to use phase contrast')]);
+ else T.push(['ok',L('พลังงานเหมาะกับขนาดและวัสดุของตัวอย่าง','The energy suits the sample size and material')]);
+ if(!m.fit)T.push(['warn',L('ตัวอย่างใหญ่กว่าพื้นที่ภาพ → เป็น local tomography ภาพตัดจะมีขอบสว่างเพี้ยน ใช้เลนส์ที่กำลังขยายต่ำลง หรือยอมรับแล้วดูเฉพาะกลางภาพ','The sample is larger than the field of view → local tomography, and the slice gets bright edge artefacts. Use a lower magnification, or accept it and look only at the centre')]);
+ if(m.Rk>2*m.pix*1.5)T.push(['warn',L(`ฉาก ${m.t} µm หนาเกินไปสำหรับเลนส์ ${m.M}× (ภาพเบลอ ${fmt(m.Rk,1)} µm) ใช้ฉากที่บางลง`,`A ${m.t} µm scintillator is too thick for the ${m.M}× objective (blur ${fmt(m.Rk,1)} µm). Use a thinner one`)]);
+ if(m.sat)T.push(['bad',L('กล้องอิ่มตัว ลดเวลาเปิดรับแสง','Camera saturated. Reduce the exposure')]);else if(m.counts<500)T.push(['warn',L('สัญญาณน้อย ภาพมีนอยส์มาก เพิ่มเวลาเปิดรับแสง หรือใช้ฉากที่หนาขึ้น (แลกกับความคม)','Low signal, noisy image. Increase the exposure, or use a thicker scintillator (at the cost of sharpness)')]);
+ if(st.n<m.nNeed*0.3)T.push(['warn',L(`จำนวนมุมน้อยมากเทียบกับที่ควรใช้ (${m.nNeed}) ภาพตัดจะมีริ้วรัศมี`,`Far fewer angles than recommended (${m.nNeed}); the slice will show radial streaks`)]);
+ if(corEff()!==0)T.push(['warn',L('แกนหมุนเยื้องจากกลาง: ขอบวัตถุในภาพตัดจะซ้อนเป็นวง/เป็นรูปเสี้ยว ต้องหาจุดศูนย์กลางการหมุนให้ตรงก่อนสร้างภาพ','Rotation axis off centre: object edges in the slice double into rings or crescents. Find the centre of rotation before reconstructing')]);
+ if(!st.ring)T.push(['info',L('ปิดการลบวงแหวน: พิกเซลที่ตอบสนองไม่เท่าคนอื่นจะกลายเป็นวงแหวนในภาพตัด','Ring removal off: pixels that respond differently from the rest become rings in the slice')]);
+ if(!st.filt)T.push(['info',L('ปิดฟิลเตอร์: ภาพตัดจะเบลอฟุ้ง เพราะ back projection เฉย ๆ ทำให้ทุกจุดมีรัศมีฟุ้ง','Filter off: the slice is blurry, because plain back projection gives every point a halo')]);
+ if(st.preset==='seed'&&m.w<0.7*m.pix)T.push(['info',L('ตัวอย่างอินทรีย์ดูดกลืนรังสีน้อย ลองถอยฉากห่าง (เพิ่ม z) เพื่อให้เห็นขอบด้วย phase contrast','Organic samples absorb little. Move the scintillator back (increase z) to see edges with phase contrast')]);
  $('tips').innerHTML=T.map(([k,t])=>`<li class="${k}">${t}</li>`).join('');
  drawScheme();checkMission(m);updateSwitch(m);
 }
@@ -515,37 +561,47 @@ function drawRecon(){const R=recState;if(!R)return;
  const hi=pct(R.rec,0.995),lo=st.filt?Math.min(0,pct(R.rec,0.01)):pct(R.rec,0.01);paintGray($('rec'),R.rec,NB,NB,lo,hi);
  paintGray($('truth'),R.truth,NB,NB,Math.min(0,pct(R.truth,0.005)),pct(R.truth,0.995)||1);
  $('pbar').style.width=(100*R.k/R.nA).toFixed(1)+'%';}
-function fullRecon(){prepRecon();for(let k=0;k<recState.nA;k++)bpStep(k);recState.k=recState.nA;drawRecon();
- $('scanInfo').textContent=`ใช้ ${recState.nA} มุมในการจำลอง (เทียบสัดส่วนกับ ${st.n} ภาพจริง) · กริด ${NB}×${NB}`;}
-let scanStart=0;
-function startScan(){if(scanning){scanning=false;$('scanBtn').textContent='▶ เริ่มสแกน';return;}
- prepRecon();scanning=true;scanStart=performance.now();$('scanBtn').textContent='■ หยุดสแกน';$('scanSub').textContent='กำลังสแกน…';}
+function reconInfo(){if(recState&&!scanning)$('scanInfo').textContent=L(`ใช้ ${recState.nA} มุมในการจำลอง (เทียบสัดส่วนกับ ${st.n} ภาพจริง) · กริด ${NB}×${NB}`,`Simulated with ${recState.nA} angles (scaled from ${st.n} real images) · ${NB}×${NB} grid`);}
+function fullRecon(){prepRecon();for(let k=0;k<recState.nA;k++)bpStep(k);recState.k=recState.nA;drawRecon();reconInfo();}
+let scanStart=0,scanPhase='idle';
+function scanLabels(){$('scanBtn').textContent=scanning?L('■ หยุดสแกน','■ Stop scan'):L('▶ เริ่มสแกน','▶ Start scan');
+ $('scanSub').textContent=scanPhase==='run'?L('กำลังสแกน…','Scanning…'):scanPhase==='done'?L('สแกนเสร็จ · ปรับค่าแล้วภาพตัดจะคำนวณใหม่ทันที','Scan finished · change a setting and the slice is recomputed at once'):L('กด "เริ่มสแกน" ที่แผงซ้าย','Press "Start scan" in the left panel');}
+function startScan(){if(scanning){scanning=false;scanPhase='idle';scanLabels();return;}
+ prepRecon();scanning=true;scanPhase='run';scanStart=performance.now();scanLabels();}
 function scanTick(){if(!scanning)return;const R=recState;const per=Math.max(1,Math.ceil(R.nA/240));
  for(let i=0;i<per&&R.k<R.nA;i++){bpStep(R.k);R.k++;}
  theta=R.k/R.nA*Math.PI;drawRecon();const m=model();
- $('scanInfo').textContent=`มุม ${(theta*180/Math.PI).toFixed(1)}° · ภาพที่ ${Math.round(R.k/R.nA*st.n)} / ${st.n} · เวลาจริงโดยประมาณ ${fmtTime(R.k/R.nA*m.scanS)} จาก ${fmtTime(m.scanS)}`;
- if(R.k>=R.nA){scanning=false;$('scanBtn').textContent='▶ เริ่มสแกน';$('scanSub').textContent='สแกนเสร็จ · ปรับค่าแล้วภาพตัดจะคำนวณใหม่ทันที';missionScanDone=true;checkMission(model());}}
+ const a=(theta*180/Math.PI).toFixed(1),im=Math.round(R.k/R.nA*st.n),t1=fmtTime(R.k/R.nA*m.scanS),t2=fmtTime(m.scanS);
+ $('scanInfo').textContent=L(`มุม ${a}° · ภาพที่ ${im} / ${st.n} · เวลาจริงโดยประมาณ ${t1} จาก ${t2}`,`Angle ${a}° · image ${im} / ${st.n} · estimated real time ${t1} of ${t2}`);
+ if(R.k>=R.nA){scanning=false;scanPhase='done';scanLabels();missionScanDone=true;checkMission(model());}}
 
 // ---------- missions ----------
 let missionScanDone=false;
 const MISSIONS={
- m1:{name:'1 · เห็นรอยร้าวในอลูมิเนียม',preset:'al',desc:'ตั้งค่าให้รอยร้าวบาง ๆ ในแท่งอลูมิเนียมเห็นในภาพตัด: ตัวอย่างต้องอยู่ในภาพ ความละเอียด ≤ 4 µm รังสีทะลุ 10–60% มุมพอ แล้วกดสแกน',
+ m1:{name:['1 · เห็นรอยร้าวในอลูมิเนียม','1 · See the crack in aluminium'],preset:'al',
+  desc:['ตั้งค่าให้รอยร้าวบาง ๆ ในแท่งอลูมิเนียมเห็นในภาพตัด: ตัวอย่างต้องอยู่ในภาพ ความละเอียด ≤ 4 µm รังสีทะลุ 10–60% มุมพอ แล้วกดสแกน','Make the thin crack in the aluminium rod visible in the slice: sample in view, resolution ≤ 4 µm, transmission 10–60%, enough angles, then press Start scan'],
   ok:m=>m.fit&&m.res<=4&&m.Tc>=0.1&&m.Tc<=0.6&&st.n>=m.nNeed*0.8&&corEff()===0&&Math.abs(m.defoc)<=m.dof/2&&flatOK()&&st.filt},
- m2:{name:'2 · เมล็ดพืชให้เห็นขอบ',preset:'seed',desc:'สารอินทรีย์ดูดกลืนรังสีน้อย ใช้ phase contrast: ริ้วเฟสต้อง ≥ ขนาดพิกเซล ตัวอย่างอยู่ในภาพ และไม่อิ่มตัว แล้วกดสแกน',
+ m2:{name:['2 · เมล็ดพืชให้เห็นขอบ','2 · Show the edges of a seed'],preset:'seed',
+  desc:['สารอินทรีย์ดูดกลืนรังสีน้อย ใช้ phase contrast: ริ้วเฟสต้อง ≥ ขนาดพิกเซล ตัวอย่างอยู่ในภาพ และไม่อิ่มตัว แล้วกดสแกน','Organic material absorbs little, so use phase contrast: fringe ≥ pixel size, sample in view, no saturation, then press Start scan'],
   ok:m=>m.fit&&m.w>=0.7*m.pix&&m.w<=8*m.res&&!m.sat&&st.n>=m.nNeed*0.5},
- m3:{name:'3 · สแกนให้เร็วที่สุด',preset:'rock',desc:'สแกนเม็ดหินให้เสร็จภายใน 2 นาที โดยภาพยังใช้ได้: ทะลุ ≥ 10% สัญญาณ ≥ 500 e⁻ ไม่อิ่มตัว ตัวอย่างอยู่ในภาพ และมุม ≥ 50% ของที่ควรใช้',
+ m3:{name:['3 · สแกนให้เร็วที่สุด','3 · Fastest possible scan'],preset:'rock',
+  desc:['สแกนเม็ดหินให้เสร็จภายใน 2 นาที โดยภาพยังใช้ได้: ทะลุ ≥ 10% สัญญาณ ≥ 500 e⁻ ไม่อิ่มตัว ตัวอย่างอยู่ในภาพ และมุม ≥ 50% ของที่ควรใช้','Finish a scan of the rock grain within 2 minutes with a usable image: transmission ≥ 10%, signal ≥ 500 e⁻, no saturation, sample in view, and angles ≥ 50% of the recommended number'],
   ok:m=>m.scanS<=120&&m.Tc>=0.1&&m.counts>=500&&!m.sat&&m.fit&&st.n>=m.nNeed*0.5}};
-(function buildMissions(){const box=$('missions');for(const id in MISSIONS){const b=document.createElement('button');b.className='chip';b.textContent=MISSIONS[id].name;b.setAttribute('aria-pressed','false');
+const tr=a=>a[lang==='en'?1:0];
+(function buildMissions(){const box=$('missions');for(const id in MISSIONS){const b=document.createElement('button');b.className='chip';b.dataset.mid=id;b.textContent=tr(MISSIONS[id].name);b.setAttribute('aria-pressed','false');
  b.onclick=()=>{mission=id;missionScanDone=false;document.querySelectorAll('#missions .chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));$('preset').value=MISSIONS[id].preset;setPreset(MISSIONS[id].preset);};box.appendChild(b);}})();
-function checkMission(m){const box=$('mbox');if(!mission){box.className='mbox';return;}const M=MISSIONS[mission];const ok=M.ok(m);
- box.className='mbox'+(ok&&missionScanDone?' done':'');box.innerHTML=(ok&&missionScanDone?'✓ สำเร็จ! ':'')+M.desc+(ok&&!missionScanDone?'<br><b>ค่าผ่านเงื่อนไขแล้ว · กดเริ่มสแกนเพื่อยืนยัน</b>':'');}
+function relabelMissions(){document.querySelectorAll('#missions .chip').forEach(b=>b.textContent=tr(MISSIONS[b.dataset.mid].name));}
+function checkMission(m){const box=$('mbox');if(!mission){box.className='mbox';box.textContent=L('เลือกภารกิจเพื่อฝึกปรับเครื่อง','Pick a mission to practise tuning the instrument');return;}const M=MISSIONS[mission];const ok=M.ok(m);
+ box.className='mbox'+(ok&&missionScanDone?' done':'');box.innerHTML=(ok&&missionScanDone?L('✓ สำเร็จ! ','✓ Done! '):'')+tr(M.desc)+(ok&&!missionScanDone?L('<br><b>ค่าผ่านเงื่อนไขแล้ว · กดเริ่มสแกนเพื่อยืนยัน</b>','<br><b>Conditions met · press Start scan to confirm</b>'):'');}
 
 // ---------- controls wiring ----------
 function chips(boxId,vals,cur,fmtv,cb){const box=$(boxId);box.innerHTML='';for(const v of vals){const b=document.createElement('button');b.className='chip';b.textContent=fmtv(v);b.setAttribute('aria-pressed',String(v===cur));b.onclick=()=>{box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');cb(v);};box.appendChild(b);}}
-chips('objChips',objs,st.obj,v=>v+'×',v=>switchObj(v));
-chips('objChips2',objs,st.obj,v=>v+' × · NA '+OBJ[v].NA,v=>switchObj(v));
-chips('scChips',SCINT,st.t,v=>v+' µm',v=>{st.t=v;$('actMsg').textContent='เปลี่ยนฉากเรืองแสง: ระนาบโฟกัสเลื่อน และฝุ่นบนฉากไม่เหมือนเดิม ต้องโฟกัสและถ่าย flat ใหม่';changed();});
-chips('viewChips',['raw','flatf','corr','ln'],st.view,v=>({raw:'ดิบ',flatf:'flat',corr:'ปรับแก้',ln:'−ln'})[v],v=>{st.view=v;drawCam();});
+function buildChips(){
+ chips('objChips',objs,st.obj,v=>v+'×',v=>switchObj(v));
+ chips('objChips2',objs,st.obj,v=>v+' × · NA '+OBJ[v].NA+(OBJ[v].model?' · '+OBJ[v].model:''),v=>switchObj(v));
+ chips('scChips',SCINT,st.t,v=>v+' µm',v=>{st.t=v;$('actMsg').textContent=L('เปลี่ยนฉากเรืองแสง: ระนาบโฟกัสเลื่อน และฝุ่นบนฉากไม่เหมือนเดิม ต้องโฟกัสและถ่าย flat ใหม่','Scintillator changed: the focal plane moved and the dust pattern is different. Refocus and take a new flat');changed();});
+ chips('viewChips',['raw','flatf','corr','ln'],st.view,v=>(lang==='en'?{raw:'raw',flatf:'flat',corr:'corrected',ln:'−ln'}:{raw:'ดิบ',flatf:'flat',corr:'ปรับแก้',ln:'−ln'})[v],v=>{st.view=v;drawCam();});}
+buildChips();
 const bind=(id,key,conv=Number)=>$(id).addEventListener('input',e=>{st[key]=e.target.type==='checkbox'?e.target.checked:conv(e.target.value);changed();});
 bind('E','E');bind('exp','expIdx');bind('z','z');bind('n','n');bind('cor','corFix');bind('h','h');
 bind('filt','filt');bind('ring','ring');bind('flat','flat');bind('spin','spin');bind('cam','cam',String);
@@ -559,8 +615,8 @@ function changed(){missionScanDone=false;update();if(!pending){pending=true;requ
 function syncChips(){for(const id of['objChips','objChips2'])$(id).querySelectorAll('.chip').forEach((c,i)=>c.setAttribute('aria-pressed',String(objs[i]===st.obj)));
  $('scChips').querySelectorAll('.chip').forEach((c,i)=>c.setAttribute('aria-pressed',String(SCINT[i]===st.t)));}
 function switchObj(v){if(v===st.obj)return;const from=st.obj;st.prevObj=from;st.obj=v;syncChips();af=null;
- $('actMsg').textContent=`เปลี่ยน ${from}× → ${v}×: สเตจโฟกัสยังอยู่ที่เดิม ภาพจึงอาจหลุดโฟกัส · flat เดิมใช้ไม่ได้ · แกนหมุนบนภาพย้ายไป`;changed();}
-function fmtUm(x){const a=Math.abs(x);return (x<0?'−':'+')+(a>=1000?(a/1000).toFixed(2)+' มม.':a.toFixed(a<10?1:0)+' µm');}
+ $('actMsg').textContent=L(`เปลี่ยน ${from}× → ${v}×: สเตจโฟกัสยังอยู่ที่เดิม ภาพจึงอาจหลุดโฟกัส · flat เดิมใช้ไม่ได้ · แกนหมุนบนภาพย้ายไป`,`Switched ${from}× → ${v}×: the focus stage has not moved, so the image may be out of focus · the old flat no longer applies · the rotation axis has moved on the image`);changed();}
+function fmtUm(x){const a=Math.abs(x);return (x<0?'−':'+')+(a>=1000?(a/1000).toFixed(2)+' '+MM():a.toFixed(a<10?1:0)+' µm');}
 // ภาพขยาย 1:1 สำหรับโฟกัส
 const FW=96;let cropCache={key:'',A:null};
 function cropBase(){const m=model();const key=[st.obj,st.cam,st.E,st.preset].join('|');
@@ -585,12 +641,12 @@ function drawFocus(){const m=model();const a=cropAt(st.fstage,true);const g=$('f
  drawCurve();}
 let af=null;
 function startAF(){const m=model();const R=st.parfocal?Math.max(6*m.dof,150):3000;const N=st.parfocal?41:121;
- af={phase:'coarse',c:st.fstage,R,N,i:0,pts:[],lo:st.fstage-R,hi:st.fstage+R};$('actMsg').textContent='ออโต้โฟกัส: สแกนหยาบ ±'+Math.round(R)+' µm…';}
+ af={phase:'coarse',c:st.fstage,R,N,i:0,pts:[],lo:st.fstage-R,hi:st.fstage+R};$('actMsg').textContent=L('ออโต้โฟกัส: สแกนหยาบ ±','Autofocus: coarse scan ±')+Math.round(R)+' µm…';}
 function afTick(){if(!af||af.done)return;const m=model();
  for(let rep=0;rep<2;rep++){if(af.i>=af.N){
    const ph=af.pts.filter(p=>p.ph===af.phase),mx=Math.max(...ph.map(p=>p.s)),top=ph.filter(p=>p.s>=mx*0.97);const best={x:top.reduce((a,p)=>a+p.x,0)/top.length};
-   if(af.phase==='coarse'){const step=2*af.R/(af.N-1);const R2=Math.max(step,2*m.dof,10);af.phase='fine';af.c=best.x;af.R=R2;af.N=25;af.i=0;$('actMsg').textContent='ออโต้โฟกัส: สแกนละเอียด ±'+Math.round(R2)+' µm…';continue;}
-   st.fstage=Math.round(best.x*10)/10;af.done=true;$('actMsg').textContent=`ออโต้โฟกัสเสร็จ: เลื่อนสเตจไป ${fmtUm(st.fstage)} (ระนาบโฟกัสห่างจริง ${fmtUm(st.fstage-bestFocus(st.obj,st.t))})`;changed();return;}
+   if(af.phase==='coarse'){const step=2*af.R/(af.N-1);const R2=Math.max(step,2*m.dof,10);af.phase='fine';af.c=best.x;af.R=R2;af.N=25;af.i=0;$('actMsg').textContent=L('ออโต้โฟกัส: สแกนละเอียด ±','Autofocus: fine scan ±')+Math.round(R2)+' µm…';continue;}
+   st.fstage=Math.round(best.x*10)/10;af.done=true;$('actMsg').textContent=L(`ออโต้โฟกัสเสร็จ: เลื่อนสเตจไป ${fmtUm(st.fstage)} (ระนาบโฟกัสห่างจริง ${fmtUm(st.fstage-bestFocus(st.obj,st.t))})`,`Autofocus done: stage moved to ${fmtUm(st.fstage)} (remaining focus error ${fmtUm(st.fstage-bestFocus(st.obj,st.t))})`);changed();return;}
   const x=af.c-af.R+2*af.R*af.i/(af.N-1);const sv=sharpNorm(x)*(1+0.02*gaussNoise());af.pts.push({x,s:sv,ph:af.phase});st.fstage=x;af.i++;}
  $('fpos').value=Math.round(st.fstage);update();drawFocus();}
 function drawCurve(){const c=$('fcurve'),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
@@ -612,11 +668,11 @@ function drawOpt(){const tg=optTarget();let moving=false;for(const k in tg){cons
  const defPx=Math.max(-46,Math.min(46,(m.defoc)*(Math.abs(m.defoc)>500?0.03:0.25)));
  const half=Math.min(60,opt.wd*k*opt.na/Math.sqrt(1-opt.na*opt.na));
  const col='var(--muted)';let h='';
- h+=`<rect x="${cx0-30}" y="14" width="60" height="22" rx="3" fill="var(--metal2)" stroke="var(--metal)"/><rect x="${cx0-20}" y="36" width="40" height="4" fill="var(--glass-edge)"/><text x="${cx0+40}" y="30" class="sm">กล้อง (เซนเซอร์)</text>`;
- h+=`<ellipse cx="${cx0}" cy="62" rx="26" ry="5" fill="var(--glass)" stroke="var(--glass-edge)"/><text x="${cx0+40}" y="58" class="sm">tube lens f = ${FTL} มม.</text><text x="${cx0+40}" y="72" class="mn">เลนส์ถึงเซนเซอร์ ≈ ${FTL} มม. (ย่อไว้)</text>`;
+ h+=`<rect x="${cx0-30}" y="14" width="60" height="22" rx="3" fill="var(--metal2)" stroke="var(--metal)"/><rect x="${cx0-20}" y="36" width="40" height="4" fill="var(--glass-edge)"/><text x="${cx0+40}" y="30" class="sm">${L('กล้อง (เซนเซอร์)','Camera (sensor)')}</text>`;
+ h+=`<ellipse cx="${cx0}" cy="62" rx="26" ry="5" fill="var(--glass)" stroke="var(--glass-edge)"/><text x="${cx0+40}" y="58" class="sm">tube lens f = ${FTL} ${MM()}</text><text x="${cx0+40}" y="72" class="mn">${L(`เลนส์ถึงเซนเซอร์ ≈ ${FTL} มม. (ย่อไว้)`,`≈ ${FTL} mm to sensor (shortened)`)}</text>`;
  h+=`<path d="M${cx0-34} 46 l6 -4 l6 4 l6 -4" fill="none" stroke="${col}"/>`;
  h+=`<rect x="${cx0-18}" y="68" width="36" height="${Math.max(4,yS-68)}" fill="var(--vis-soft)"/>`;
- h+=`<text x="${cx0+40}" y="${(68+yS)/2+2}" class="sm">ช่วงลำแสงขนาน (infinity space)</text>`;
+ h+=`<text x="${cx0+40}" y="${(68+yS)/2+2}" class="sm">${L('ช่วงลำแสงขนาน (infinity space)','Parallel beam (infinity space)')}</text>`;
  h+=`<rect x="${cx0-46}" y="${yS-7}" width="92" height="7" rx="2" fill="var(--metal)" opacity=".7"/>`;
  h+=`<rect x="${cx0-16}" y="${yS}" width="32" height="${Math.max(4,yFront-yS)}" rx="3" fill="var(--metal2)" stroke="var(--metal)"/>`;
  h+=`<rect x="${cx0-11}" y="${yFront-4}" width="22" height="4" fill="var(--glass)" stroke="var(--glass-edge)"/>`;
@@ -627,52 +683,59 @@ function drawOpt(){const tg=optTarget();let moving=false;for(const k in tg){cons
  // dimension: parfocal (left), WD (right)
  const dimL=cx0-82,dimR=cx0+78;
  h+=`<line x1="${dimL}" y1="${yS}" x2="${dimL}" y2="${ys}" stroke="${col}"/><line x1="${dimL-5}" y1="${yS}" x2="${dimL+5}" y2="${yS}" stroke="${col}"/><line x1="${dimL-5}" y1="${ys}" x2="${dimL+5}" y2="${ys}" stroke="${col}"/>`;
- h+=`<text x="${dimL-8}" y="${(yS+ys)/2-6}" text-anchor="end" class="sm">ระยะ parfocal</text><text x="${dimL-8}" y="${(yS+ys)/2+9}" text-anchor="end" class="mn">${opt.pf.toFixed(2)} มม.</text>`;
+ h+=`<text x="${dimL-8}" y="${(yS+ys)/2-6}" text-anchor="end" class="sm">${L('ระยะ parfocal','Parfocal distance')}</text><text x="${dimL-8}" y="${(yS+ys)/2+9}" text-anchor="end" class="mn">${opt.pf.toFixed(2)} ${MM()}</text>`;
  h+=`<line x1="${dimR}" y1="${yFront}" x2="${dimR}" y2="${ys}" stroke="var(--acc)"/><line x1="${dimR-5}" y1="${yFront}" x2="${dimR+5}" y2="${yFront}" stroke="var(--acc)"/><line x1="${dimR-5}" y1="${ys}" x2="${dimR+5}" y2="${ys}" stroke="var(--acc)"/>`;
- h+=`<text x="${dimR+8}" y="${(yFront+ys)/2-4}" class="lb" style="fill:var(--acc)">WD ${opt.wd.toFixed(1)} มม.</text><text x="${dimR+8}" y="${(yFront+ys)/2+11}" class="mn">ปลายเลนส์ → ฉาก</text>`;
- h+=`<text x="${cx0+50}" y="${yS-10}" class="sm">บ่าเลนส์ (ยึดกับสเตจโฟกัส)</text>`;
- h+=`<text x="${cx0-72}" y="${ys+28}" class="sm">ฉากเรืองแสง ${m.t} µm</text>`;
- h+=`<text x="${cx0+84}" y="${ys+18}" class="mn" style="fill:#d62a20">เส้นแดง = ระนาบโฟกัส ${fmtUm(m.defoc)}</text>`;
- h+=`<text x="${cx0-72}" y="${ys+44}" class="mn">มุมกรวยแสงรับ ±${(Math.asin(m.NA)*180/Math.PI).toFixed(1)}° (NA ${m.NA})</text>`;
+ h+=`<text x="${dimR+8}" y="${(yFront+ys)/2-4}" class="lb" style="fill:var(--acc)">WD ${opt.wd.toFixed(1)} ${MM()}</text><text x="${dimR+8}" y="${(yFront+ys)/2+11}" class="mn">${L('ปลายเลนส์ → ฉาก','lens tip → scintillator')}</text>`;
+ h+=`<text x="${cx0+50}" y="${yS-10}" class="sm">${L('บ่าเลนส์ (ยึดกับสเตจโฟกัส)','Lens shoulder (on focus stage)')}</text>`;
+ h+=`<text x="${cx0-72}" y="${ys+28}" class="sm">${L('ฉากเรืองแสง','Scintillator')} ${m.t} µm</text>`;
+ h+=`<text x="${cx0+84}" y="${ys+18}" class="mn" style="fill:#d62a20">${L('เส้นแดง = โฟกัส','red = focus')} ${fmtUm(m.defoc)}</text>`;
+ h+=`<text x="${cx0-72}" y="${ys+44}" class="mn">${L('มุมกรวยแสงรับ','acceptance cone')} ±${(Math.asin(m.NA)*180/Math.PI).toFixed(1)}° (NA ${m.NA})</text>`;
  $('optAxis').innerHTML=h;return moving;}
 let optMoving=true;
 // checklist + table
 function recScint(m){let best=null;for(const t of SCINT){const Rk=Math.sqrt((0.18/m.NA)**2+(0.075*t*m.NA)**2);if(t<=m.dof*1.2&&Rk<=3*m.pix)best=t;}return best??SCINT[0];}
 function updateSwitch(m){
- $('swSub').textContent=st.prevObj?`เปลี่ยนล่าสุด ${st.prevObj}× → ${st.obj}×`:'ลองกดเปลี่ยนเลนส์ แล้วดูว่าอะไรเพี้ยนบ้าง';
- $('o-f').textContent=fmtUm(st.fstage)+' จากตำแหน่งอ้างอิง';if(document.activeElement!==$('fpos'))$('fpos').value=Math.round(st.fstage);
+ const mm=MM();
+ $('swSub').textContent=st.prevObj?L(`เปลี่ยนล่าสุด ${st.prevObj}× → ${st.obj}×`,`Last change ${st.prevObj}× → ${st.obj}×`):L('ลองกดเปลี่ยนเลนส์ แล้วดูว่าอะไรเพี้ยนบ้าง','Switch objectives and see what goes out of adjustment');
+ $('o-f').textContent=fmtUm(st.fstage)+L(' จากตำแหน่งอ้างอิง',' from reference');if(document.activeElement!==$('fpos'))$('fpos').value=Math.round(st.fstage);
  const rs=recScint(m),hgt=(S.top-Math.max(S.bot,-S.D/2*1.2))/1000,nh=Math.max(1,Math.ceil(hgt/(m.fovh*0.9)));
+ const fov=m.fovw.toFixed(2),Dmm=(S.D/1000).toFixed(1),cen=(m.fovw/2*1000*0.1).toFixed(0),cnt=Math.round(m.counts).toLocaleString();
  const C=[
-  [Math.abs(m.defoc)<=m.dof/2,'ปรับโฟกัสใหม่',`ระยะ WD ของ ${m.M}× = ${m.o.WD} มม. · ยอมให้หลุดได้ ±${(m.dof/2).toFixed(1)} µm (DOF/2)`,fmtUm(m.defoc),'เลื่อนสเตจโฟกัส หรือกดออโต้โฟกัส'],
-  [st.t===rs||(st.t<=m.dof*1.2&&m.Rk<=3*m.pix),'ใช้ฉากเรืองแสงให้เข้ากับเลนส์',`ฉากควรบางกว่า DOF (${m.dof.toFixed(1)} µm) · แนะนำ ${rs} µm`,st.t+' µm','กด "เปลี่ยนฉากที่แนะนำ" แล้วโฟกัส/ถ่าย flat ใหม่'],
-  [m.fit,'ตัวอย่างอยู่ในภาพ และอยู่กลางแกนหมุน',`พื้นที่ภาพ ${m.fovw.toFixed(2)} มม. · ตัวอย่าง Ø${(S.D/1000).toFixed(1)} มม. · ต้องจัดตัวอย่างให้เยื้องแกน < ${(m.fovw/2*1000*0.1).toFixed(0)} µm`,m.fit?'พอดี':'ล้นภาพ','เลือกเลนส์กำลังขยายต่ำลง หรือสแกนแบบ local tomography'],
-  [flatOK(),'ถ่าย flat / dark ใหม่',`flat เดิมถ่ายที่ ${st.flatM}× ฉาก ${st.flatT} µm · ลำแสงและฝุ่นบนฉากอยู่คนละตำแหน่งในภาพแล้ว`,flatOK()?'ใหม่':'เก่า','กด "ถ่าย flat/dark ใหม่"'],
-  [corEff()===0,'หาตำแหน่งแกนหมุนบนภาพใหม่',`แกนแสงของแต่ละเลนส์เยื้องกันเล็กน้อย และขนาดพิกเซลเปลี่ยน ตำแหน่งแกนหมุนเป็นพิกเซลจึงเปลี่ยน`,corEff()===0?'ตรง':'ยังไม่หา','กด "หาแกนหมุนอัตโนมัติ"'],
-  [!m.sat&&m.counts>=500,'ปรับเวลาเปิดรับแสง',`พิกเซลเล็กลง → แสงต่อพิกเซลน้อยลง (∝ 1/M²) · ตอนนี้ ${Math.round(m.counts).toLocaleString()} e⁻`,m.ex+' ms','กด "ปรับเวลาเปิดรับแสง"'],
-  [st.n>=m.nNeed*0.8,'ตั้งจำนวนมุมใหม่',`ควร ≈ ${m.nNeed.toLocaleString()} ภาพ (ตามความกว้างเป็นพิกเซล)`,st.n.toLocaleString(),'กด "ตั้งจำนวนมุมตามที่แนะนำ"'],
-  [!(m.w>8*m.res),'ทบทวนระยะตัวอย่าง → ฉาก',`ริ้วเฟส √(λz) = ${m.w.toFixed(2)} µm เทียบความละเอียด ${m.res.toFixed(2)} µm`,m.z+' มม.','ถ้าริ้วฟุ้งเกิน ให้ลด z'],
+  [Math.abs(m.defoc)<=m.dof/2,L('ปรับโฟกัสใหม่','Refocus'),L(`ระยะ WD ของ ${m.M}× = ${m.o.WD} มม. · ยอมให้หลุดได้ ±${(m.dof/2).toFixed(1)} µm (DOF/2)`,`WD of ${m.M}× = ${m.o.WD} mm · allowed defocus ±${(m.dof/2).toFixed(1)} µm (DOF/2)`),fmtUm(m.defoc),L('เลื่อนสเตจโฟกัส หรือกดออโต้โฟกัส','Move the focus stage or press Autofocus')],
+  [st.t===rs||(st.t<=m.dof*1.2&&m.Rk<=3*m.pix),L('ใช้ฉากเรืองแสงให้เข้ากับเลนส์','Match the scintillator to the objective'),L(`ฉากควรบางกว่า DOF (${m.dof.toFixed(1)} µm) · แนะนำ ${rs} µm`,`Scintillator should be thinner than the DOF (${m.dof.toFixed(1)} µm) · recommended ${rs} µm`),st.t+' µm',L('กด "เปลี่ยนฉากที่แนะนำ" แล้วโฟกัส/ถ่าย flat ใหม่','Press "Use recommended scintillator", then refocus and take a new flat')],
+  [m.fit,L('ตัวอย่างอยู่ในภาพ และอยู่กลางแกนหมุน','Sample in view and centred on the rotation axis'),L(`พื้นที่ภาพ ${fov} มม. · ตัวอย่าง Ø${Dmm} มม. · ต้องจัดตัวอย่างให้เยื้องแกน < ${cen} µm`,`Field of view ${fov} mm · sample Ø${Dmm} mm · keep the sample within ${cen} µm of the axis`),m.fit?L('พอดี','fits'):L('ล้นภาพ','overflows'),L('เลือกเลนส์กำลังขยายต่ำลง หรือสแกนแบบ local tomography','Use a lower magnification, or scan as local tomography')],
+  [flatOK(),L('ถ่าย flat / dark ใหม่','Take new flat / dark'),L(`flat เดิมถ่ายที่ ${st.flatM}× ฉาก ${st.flatT} µm · ลำแสงและฝุ่นบนฉากอยู่คนละตำแหน่งในภาพแล้ว`,`Old flat taken at ${st.flatM}× with a ${st.flatT} µm scintillator · the beam profile and dust are now in different places on the image`),flatOK()?L('ใหม่','new'):L('เก่า','old'),L('กด "ถ่าย flat/dark ใหม่"','Press "Take new flat/dark"')],
+  [corEff()===0,L('หาตำแหน่งแกนหมุนบนภาพใหม่','Find the rotation axis on the image again'),L('แกนแสงของแต่ละเลนส์เยื้องกันเล็กน้อย และขนาดพิกเซลเปลี่ยน ตำแหน่งแกนหมุนเป็นพิกเซลจึงเปลี่ยน','Each objective\'s optical axis is slightly offset and the pixel size changes, so the axis position in pixels changes'),corEff()===0?L('ตรง','centred'):L('ยังไม่หา','not found'),L('กด "หาแกนหมุนอัตโนมัติ"','Press "Find rotation axis"')],
+  [!m.sat&&m.counts>=500,L('ปรับเวลาเปิดรับแสง','Adjust the exposure'),L(`พิกเซลเล็กลง → แสงต่อพิกเซลน้อยลง (∝ 1/M²) · ตอนนี้ ${cnt} e⁻`,`Smaller pixels → less light per pixel (∝ 1/M²) · now ${cnt} e⁻`),m.ex+' ms',L('กด "ปรับเวลาเปิดรับแสง"','Press "Adjust exposure"')],
+  [st.n>=m.nNeed*0.8,L('ตั้งจำนวนมุมใหม่','Set the number of angles'),L(`ควร ≈ ${m.nNeed.toLocaleString()} ภาพ (ตามความกว้างเป็นพิกเซล)`,`Should be ≈ ${m.nNeed.toLocaleString()} images (from the width in pixels)`),st.n.toLocaleString(),L('กด "ตั้งจำนวนมุมตามที่แนะนำ"','Press "Set recommended angles"')],
+  [!(m.w>8*m.res),L('ทบทวนระยะตัวอย่าง → ฉาก','Review the sample → scintillator distance'),L(`ริ้วเฟส √(λz) = ${m.w.toFixed(2)} µm เทียบความละเอียด ${m.res.toFixed(2)} µm`,`Phase fringe √(λz) = ${m.w.toFixed(2)} µm vs resolution ${m.res.toFixed(2)} µm`),m.z+' '+mm,L('ถ้าริ้วฟุ้งเกิน ให้ลด z','If the fringes are too wide, reduce z')],
  ];
- const done=C.filter(c=>c[0]).length;$('ckCount').textContent=`· เสร็จ ${done}/${C.length}`;
+ const done=C.filter(c=>c[0]).length;$('ckCount').textContent=L(`· เสร็จ ${done}/${C.length}`,`· done ${done}/${C.length}`);
  let html=C.map(([ok,t,d,v,act])=>`<div class="ck"><div class="ic" style="color:var(--${ok?'ok':'warn'})">${ok?'✓':'!'}</div><div><div class="t">${t}</div><div class="d">${d}${ok?'':' · <b style="color:var(--warn);font-weight:500">'+act+'</b>'}</div></div><div class="val">${v}</div></div>`).join('');
- html+=`<div class="ck"><div class="ic" style="color:var(--info)">i</div><div><div class="t">สอบเทียบขนาดพิกเซล</div><div class="d">ถ่ายเป้าทดสอบความละเอียด (เช่น เป้าเส้นลาย) แล้วยืนยันว่าได้ ${m.pix.toFixed(3)} µm/พิกเซล</div></div><div class="val">${m.pix.toFixed(3)} µm</div></div>`;
- html+=`<div class="ck"><div class="ic" style="color:var(--info)">i</div><div><div class="t">จำนวนช่วงความสูงที่ต้องสแกน</div><div class="d">ตัวอย่างสูงราว ${hgt.toFixed(1)} มม. · ภาพสูง ${m.fovh.toFixed(2)} มม. (เผื่อซ้อน 10%)</div></div><div class="val">${nh} ช่วง</div></div>`;
+ html+=`<div class="ck"><div class="ic" style="color:var(--info)">i</div><div><div class="t">${L('สอบเทียบขนาดพิกเซล','Calibrate the pixel size')}</div><div class="d">${L(`ถ่ายเป้าทดสอบความละเอียด (เช่น เป้าเส้นลาย) แล้วยืนยันว่าได้ ${m.pix.toFixed(3)} µm/พิกเซล`,`Image a resolution target (e.g. a line-pair target) and confirm ${m.pix.toFixed(3)} µm/pixel`)}</div></div><div class="val">${m.pix.toFixed(3)} µm</div></div>`;
+ html+=`<div class="ck"><div class="ic" style="color:var(--info)">i</div><div><div class="t">${L('จำนวนช่วงความสูงที่ต้องสแกน','Height sections to scan')}</div><div class="d">${L(`ตัวอย่างสูงราว ${hgt.toFixed(1)} มม. · ภาพสูง ${m.fovh.toFixed(2)} มม. (เผื่อซ้อน 10%)`,`Sample about ${hgt.toFixed(1)} mm tall · image ${m.fovh.toFixed(2)} mm tall (10% overlap)`)}</div></div><div class="val">${nh} ${L('ช่วง',nh>1?'sections':'section')}</div></div>`;
  $('checklist').innerHTML=html;
  const cam=m.cam;
- $('otab').innerHTML='<tr><th>เลนส์</th><th>NA</th><th>f (มม.)</th><th>WD (มม.)</th><th>parfocal (มม.)</th><th>DOF (µm)</th><th>พิกเซล (µm)</th><th>พื้นที่ภาพ (มม.)</th><th>ฉากแนะนำ</th></tr>'+
-  objs.map(o=>{const O=OBJ[o],NA=O.NA,pix=cam.p/o,dof=1.84*0.535/(NA*NA);const rsx=recScint({NA,dof,pix});return `<tr class="${o===st.obj?'cur':''}"><td>${o}×</td><td>${NA}</td><td>${(FTL/o).toFixed(0)}</td><td>${O.WD}</td><td>${(PARF+(st.parfocal?0:O.pf)).toFixed(2)}</td><td>${dof<100?dof.toFixed(1):dof.toFixed(0)}</td><td>${pix<1?pix.toFixed(3):pix.toFixed(2)}</td><td>${(cam.nx*pix/1000).toFixed(2)}</td><td>${rsx} µm</td></tr>`;}).join('');
+ const hd=lang==='en'?['Objective','Real model','NA','f (mm)','WD (mm)','parfocal (mm)','DOF (µm)','Pixel (µm)','Field of view (mm)','Recommended scintillator']:['เลนส์','รุ่นจริง','NA','f (มม.)','WD (มม.)','parfocal (มม.)','DOF (µm)','พิกเซล (µm)','พื้นที่ภาพ (มม.)','ฉากแนะนำ'];
+ $('otab').innerHTML='<tr>'+hd.map(h=>`<th>${h}</th>`).join('')+'</tr>'+
+  objs.map(o=>{const O=OBJ[o],NA=O.NA,pix=cam.p/o,dof=1.84*0.535/(NA*NA);const rsx=recScint({NA,dof,pix});return `<tr class="${o===st.obj?'cur':''}"><td>${o}×</td><td>${O.model?O.model+' ✓':L('สมมติ','hypothetical')}</td><td>${NA}</td><td>${(FTL/o).toFixed(0)}</td><td>${O.WD}</td><td>${(PARF+(st.parfocal?0:O.pf)).toFixed(2)}</td><td>${dof<100?dof.toFixed(1):dof.toFixed(0)}</td><td>${pix<1?pix.toFixed(3):pix.toFixed(2)}</td><td>${(cam.nx*pix/1000).toFixed(2)}</td><td>${rsx} µm</td></tr>`;}).join('');
  optMoving=true;}
 // ปุ่ม
 document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{st.fstage+=+b.dataset.nudge;af=null;changed();});
 $('fpos').addEventListener('input',e=>{st.fstage=+e.target.value;af=null;changed();});
 $('afBtn').onclick=()=>startAF();
-$('parf').addEventListener('input',e=>{st.parfocal=e.target.checked;$('actMsg').textContent=st.parfocal?'เลนส์ parfocal: เปลี่ยนเลนส์แล้วโฟกัสเลื่อนแค่ไม่กี่สิบไมครอน':'เลนส์ไม่ parfocal: เปลี่ยนเลนส์แล้วต้องเลื่อนสเตจเป็นมิลลิเมตร';af=null;changed();});
-$('flatBtn').onclick=()=>{$('actMsg').textContent='เลื่อนตัวอย่างออก ถ่าย flat 20 ภาพ + ปิดชัตเตอร์ถ่าย dark 20 ภาพ…';setTimeout(()=>{st.flatM=st.obj;st.flatT=st.t;$('actMsg').textContent=`ถ่าย flat/dark ใหม่แล้ว (${st.obj}× · ฉาก ${st.t} µm)`;changed();},700);};
-$('corBtn').onclick=()=>{const target=axisPx();$('actMsg').textContent='ถ่ายภาพที่ 0° และ 180° แล้วหาจุดที่ภาพสมมาตรกัน…';
- const iv=setInterval(()=>{if(st.corFix===target){clearInterval(iv);$('actMsg').textContent=`แกนหมุนอยู่ห่างกลางภาพ ${target>0?'+':''}${target} พิกเซล (${(target*model().pix).toFixed(1)} µm) · ชดเชยแล้ว`;return;}st.corFix+=Math.sign(target-st.corFix);$('cor').value=st.corFix;changed();},60);};
+$('parf').addEventListener('input',e=>{st.parfocal=e.target.checked;$('actMsg').textContent=st.parfocal?L('เลนส์ parfocal: เปลี่ยนเลนส์แล้วโฟกัสเลื่อนแค่ไม่กี่สิบไมครอน','Parfocal objectives: after a switch the focus moves only a few tens of microns'):L('เลนส์ไม่ parfocal: เปลี่ยนเลนส์แล้วต้องเลื่อนสเตจเป็นมิลลิเมตร','Non-parfocal objectives: after a switch the stage must move by millimetres');af=null;changed();});
+$('flatBtn').onclick=()=>{$('actMsg').textContent=L('เลื่อนตัวอย่างออก ถ่าย flat 20 ภาพ + ปิดชัตเตอร์ถ่าย dark 20 ภาพ…','Moving the sample out, taking 20 flat images + 20 dark images with the shutter closed…');setTimeout(()=>{st.flatM=st.obj;st.flatT=st.t;$('actMsg').textContent=L(`ถ่าย flat/dark ใหม่แล้ว (${st.obj}× · ฉาก ${st.t} µm)`,`New flat/dark taken (${st.obj}× · ${st.t} µm scintillator)`);changed();},700);};
+$('corBtn').onclick=()=>{const target=axisPx();$('actMsg').textContent=L('ถ่ายภาพที่ 0° และ 180° แล้วหาจุดที่ภาพสมมาตรกัน…','Taking images at 0° and 180° and finding where they are symmetric…');
+ const iv=setInterval(()=>{if(st.corFix===target){clearInterval(iv);const sg=target>0?'+':'',um=(target*model().pix).toFixed(1);$('actMsg').textContent=L(`แกนหมุนอยู่ห่างกลางภาพ ${sg}${target} พิกเซล (${um} µm) · ชดเชยแล้ว`,`Rotation axis is ${sg}${target} px (${um} µm) from the image centre · corrected`);return;}st.corFix+=Math.sign(target-st.corFix);$('cor').value=st.corFix;changed();},60);};
 $('expBtn').onclick=()=>{const m=model();const ex=Math.max(10,Math.min(1000,3500/(m.F*m.pix*m.pix*m.eff)));st.expIdx=Math.round(50*Math.log10(ex/10));$('exp').value=st.expIdx;
- const m2=model();$('actMsg').textContent=`ตั้งเวลาเปิดรับแสง ${m2.ex} ms ให้ได้ราว ${Math.round(m2.counts).toLocaleString()} e⁻ ต่อพิกเซล`+(ex>=1000?' (ชนเพดาน 1,000 ms)':'');changed();};
-$('nBtn').onclick=()=>{const m=model();st.n=Math.max(30,Math.min(3600,Math.round(m.nNeed/30)*30));$('n').value=st.n;$('actMsg').textContent=`ตั้งจำนวนภาพเป็น ${st.n}`+(m.nNeed>3600?' (ชนเพดาน 3,600)':'');changed();};
-$('scBtn').onclick=()=>{const m=model();const t=recScint(m);if(t===st.t){$('actMsg').textContent='ใช้ฉากที่แนะนำอยู่แล้ว';return;}st.t=t;syncChips();$('actMsg').textContent=`เปลี่ยนฉากเป็น ${t} µm: ระนาบโฟกัสเลื่อน และต้องถ่าย flat ใหม่`;changed();};
+ const m2=model(),c=Math.round(m2.counts).toLocaleString();$('actMsg').textContent=L(`ตั้งเวลาเปิดรับแสง ${m2.ex} ms ให้ได้ราว ${c} e⁻ ต่อพิกเซล`,`Exposure set to ${m2.ex} ms for about ${c} e⁻ per pixel`)+(ex>=1000?L(' (ชนเพดาน 1,000 ms)',' (hit the 1,000 ms limit)'):'');changed();};
+$('nBtn').onclick=()=>{const m=model();st.n=Math.max(30,Math.min(3600,Math.round(m.nNeed/30)*30));$('n').value=st.n;$('actMsg').textContent=L(`ตั้งจำนวนภาพเป็น ${st.n}`,`Number of images set to ${st.n}`)+(m.nNeed>3600?L(' (ชนเพดาน 3,600)',' (hit the 3,600 limit)'):'');changed();};
+$('scBtn').onclick=()=>{const m=model();const t=recScint(m);if(t===st.t){$('actMsg').textContent=L('ใช้ฉากที่แนะนำอยู่แล้ว','Already using the recommended scintillator');return;}st.t=t;syncChips();$('actMsg').textContent=L(`เปลี่ยนฉากเป็น ${t} µm: ระนาบโฟกัสเลื่อน และต้องถ่าย flat ใหม่`,`Scintillator changed to ${t} µm: the focal plane moved; take a new flat`);changed();};
+// สลับภาษา / language switch
+function setLang(l){if(l===lang)return;lang=l;try{localStorage.setItem('xtm-lang',l);}catch(e){}
+ applyStatic();buildChips();relabelMissions();scanLabels();$('actMsg').textContent='';update();drawCam();reconInfo();optMoving=true;drawCurve();}
+document.querySelectorAll('.lang .chip').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 let lastFocus=0;
 
 // ---------- main loop ----------
@@ -687,7 +750,7 @@ function loop(t){
  if(t-lastCam>(scanning?90:70)){lastCam=t;drawCam();}
  if(t-lastFocus>140&&!(af&&!af.done)){lastFocus=t;drawFocus();}
  requestAnimationFrame(loop);}
-update();drawCam();fullRecon();requestAnimationFrame(loop);
+scanLabels();update();drawCam();fullRecon();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
