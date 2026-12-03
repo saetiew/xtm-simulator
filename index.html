@@ -111,7 +111,7 @@ canvas{display:block;max-width:100%;border-radius:8px;border:1px solid var(--lin
 <div class="lang" role="group" aria-label="Language / ภาษา"><button class="chip" data-lang="th">ไทย</button><button class="chip" data-lang="en">EN</button></div>
 <p data-i18n="hdr.desc">จำลองการถ่ายภาพรังสีเอกซ์แบบสามมิติ (X-ray tomographic microscopy): รังสีเอกซ์ → ตัวอย่างบนแท่นหมุน → ฉากเรืองแสง → กระจก 45° → เลนส์วัตถุ → กล้อง ลองเปลี่ยนเลนส์ พลังงาน ฉาก และระยะ แล้วกดสแกนเพื่อดูการสร้างภาพตัดขวาง</p>
 <p class="hint" style="width:100%" data-i18n="hdr.note">ภาพจำลองเพื่อการเรียนรู้ ตัวเลขทั้งหมดเป็นค่าประมาณ/สมมติ ไม่ใช่สเปกจริงของเครื่อง</p>
-<p class="hint" style="width:100%"><a href="https://saetiew.github.io/xtm-simulator/" style="color:inherit;text-underline-offset:3px" data-i18n="lnk.web">เปิดบนเว็บ ↗</a> &nbsp; <a href="https://github.com/saetiew/xtm-simulator" style="color:inherit;text-underline-offset:3px" data-i18n="lnk.src">ซอร์สโค้ดบน GitHub ↗</a></p>
+<p class="hint" style="width:100%"><a href="https://saetiew.github.io/xtm-simulator/" style="color:inherit;text-underline-offset:3px" data-i18n="lnk.web">เปิดบนเว็บ ↗</a></p>
 </header>
 <div class="layout">
 <aside class="controls">
@@ -271,7 +271,7 @@ const MM=()=>L('มม.','mm');
 const EN={
  'hdr.desc':'Interactive simulator of X-ray tomographic microscopy: X-rays → sample on a rotation stage → scintillator → 45° mirror → objective → camera. Change the objective, energy, scintillator and distance, then press Start scan to watch the cross-section being reconstructed.',
  'hdr.note':'For learning only. All numbers are estimates or assumed values, not the specification of a real instrument.',
- 'lnk.web':'Open on the web ↗','lnk.src':'Source code on GitHub ↗',
+ 'lnk.web':'Open on the web ↗',
  'g.xray':'X-rays','c.E':'Photon energy','c.exp':'Exposure per image','h.exp':'Longer exposure = less noise, but a slower scan',
  'g.sample':'Sample','opt.rock':'Porous rock grain (silica + iron grains) Ø1.8 mm','opt.al':'Aluminium rod with a crack + pores Ø1.2 mm','opt.seed':'Plant seed (organic) Ø2.4 mm','opt.dots':'3 test dots (different depths)','c.spin':'Rotate the sample for display (not a scan)',
  'g.det':'Detector','c.obj':'Objective','c.t':'LuAG:Ce scintillator thickness','c.cam':'Camera','opt.s':'sCMOS 2048 × 2048 · 6.5 µm pixels','opt.c':'CCD 4008 × 2672 · 9 µm pixels','c.z':'Sample → scintillator distance','h.z':'Move back = phase-contrast edges',
